@@ -9,8 +9,8 @@ import {
 const PRESETS = {
   year: {
     name: 'year-book',
-    items: ['cover', 'glance', 'habits', 'habits', 'films', 'timezone',
-      'guide'].map((t) => ({ type: t })),
+    items: ['cover', 'glance', 'habits', 'habits', 'films', 'books',
+      'timezone', 'guide'].map((t) => ({ type: t })),
     fill: 'notes',
   },
   pocket: {

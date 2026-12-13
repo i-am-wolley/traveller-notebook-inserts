@@ -125,7 +125,7 @@ export function pCover(d, s, p) {
   y = heading(d, s, p.x, y, 'The Year', 1);
   d.line(p.x, y + 1.2, p.x + p.w, y + 1.2, LINE);
   para(d, s, p.x, y + 2.6, p.w,
-    'Every day, six habits, everything watched');
+    'Every day, six habits, everything watched and read');
   const bh = s.h2 * 1.9;
   d.text(p.x, p.y + p.h - bh - 2.2, 'Year', { size: s.small, color: '#666' });
   d.rect(p.x, p.y + p.h - bh, p.w, bh, LINE);
@@ -185,7 +185,17 @@ export function pHabits(d, s, p, n, first) {
   }
 }
 
-export function pFilms(d, s, p, months, part, parts) {
+export const FILMS_BLURB = 'One title per box, stacked up from the bottom of '
+  + 'the month you started it. Start the line with F or T for a film or a '
+  + 'series; the count for the month goes in the box under the axis.';
+
+export const BOOKS_BLURB = 'One title per box, stacked up from the bottom of '
+  + 'the month you started it. Start the line with P, E or A for print, ebook '
+  + 'or audio; the count for the month goes in the box under the axis.';
+
+// The same chart serves anything counted by title and started in a given
+// month; only the heading and the blurb differ between films and books.
+export function pStack(d, s, p, months, part, parts, title, blurb) {
   const w = p.w;                       // turned: width is the page depth
   const h = p.h;
   const n = months.length;
@@ -193,13 +203,10 @@ export function pFilms(d, s, p, months, part, parts) {
   const rows = s.film_rows;
   let y = 0;
   if (part === 1) {
-    y = heading(d, s, 0, y, 'Films and shows', 2);
-    y = para(d, s, 0, y + 0.4, w,
-      'One title per box, stacked up from the bottom of the month you '
-      + 'started it. Start the line with F or T for a film or a series; the '
-      + 'count for the month goes in the box under the axis.');
+    y = heading(d, s, 0, y, title, 2);
+    y = para(d, s, 0, y + 0.4, w, blurb);
   } else {
-    y = heading(d, s, 0, y, `Films and shows — ${months[0]} to `
+    y = heading(d, s, 0, y, `${title} — ${months[0]} to `
       + `${months[n - 1]}`, 3);
   }
   y += 1.5;
@@ -225,6 +232,14 @@ export function pFilms(d, s, p, months, part, parts) {
   d.text(0, bottom + labels + count + s.small * PT + 1.4,
     parts > 1 ? 'Total for these six months ______'
       : 'Total for the year ______', { size: s.small, color: '#666' });
+}
+
+export function pFilms(d, s, p, months, part, parts) {
+  pStack(d, s, p, months, part, parts, 'Films and shows', FILMS_BLURB);
+}
+
+export function pBooks(d, s, p, months, part, parts) {
+  pStack(d, s, p, months, part, parts, 'Books', BOOKS_BLURB);
 }
 
 export function pNotes(d, s, p) {

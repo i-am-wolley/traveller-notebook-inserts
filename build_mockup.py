@@ -3,7 +3,8 @@
 
 Each mockup is the real page plus a seeded fill script that decorates the actual
 rendered DOM, so every mark lands exactly on a grid cell. The watch list uses
-real 2024-2026 releases; the habits, notes and figures are made up.
+real 2024-2026 releases and the reading list real 2023-2025 books; the habits,
+notes and figures are made up.
 
     python build_mockup.py          # writes mockups/*.html
     python make_mockup_pngs.py      # screenshots them to mockups/*.png
@@ -58,16 +59,41 @@ SERIES = [
     "Euphoria S3", "Bridgerton S4", "One Piece S2", "Daredevil BA S2",
 ]
 
+# Books read, same idea: a print pile and a shorter audio one. Real titles
+# published 2023-2025, shortened to what fits the box.
+BOOKS = [
+    "James", "Orbital", "Intermezzo", "Ministry of Time", "All Fours",
+    "Martyr!", "Creation Lake", "Playground", "God of the Woods",
+    "Long Island", "Wandering Stars", "Blue Sisters", "Table for Two",
+    "Wedding People", "Dreamed of Emp.", "Wellness", "Birnam Wood",
+    "North Woods", "The Bee Sting", "Prophet Song", "Western Lane",
+    "In Ascension", "Caledonian Road", "Headshot", "The Safekeep",
+    "Stone Yard Devot.", "Our Evenings", "My Friends", "Enlightenment",
+    "Demon Copperhead", "Trust", "Tomorrow x3", "Dream Count", "Audition",
+]
+
+AUDIOBOOKS = [
+    "Nexus", "The Anxious Gen.", "Material World", "Challenger", "The Wager",
+    "Outlive", "Slow Productivity", "Supercommunic.", "Co-Intelligence",
+    "Empire of Pain", "Comfort Crisis", "Source Code",
+]
+
 # titles started per month, and the series allowance per 2-month block
 COUNTS = [5, 3, 6, 4, 7, 5, 8, 6, 4, 2, 0, 0]
 SERIES_PER_2_MONTHS = 3
 
+# the same two knobs for the books chart - fewer a month, and a third of them
+# listened to rather than read
+BOOK_COUNTS = [3, 2, 4, 2, 5, 3, 4, 3, 3, 1, 0, 0]
+AUDIO_PER_2_MONTHS = 2
 
-def watch_entries(counts, movies, series, quota):
+
+def watch_entries(counts, movies, series, quota, main="F ", alt="T "):
     """Lay the titles out month by month, capping series per 2-month block.
 
     Series are spread down a column rather than clumped, which is what it looks
-    like when you are working through one or two alongside the films.
+    like when you are working through one or two alongside the films. The books
+    chart uses the same shape, with its own tags.
     """
     out, mi, si = [[] for _ in counts], 0, 0
     for b in range(0, len(counts), 2):
@@ -88,10 +114,10 @@ def watch_entries(counts, movies, series, quota):
                 slots.add(max(x for x in range(n) if x not in slots))
             for i in range(n):
                 if i in slots:
-                    out[m].append("T " + series[si % len(series)])
+                    out[m].append(alt + series[si % len(series)])
                     si += 1
                 else:
-                    out[m].append("F " + movies[mi % len(movies)])
+                    out[m].append(main + movies[mi % len(movies)])
                     mi += 1
     return out
 
@@ -126,6 +152,8 @@ def kind_of(body):
         return "habits"
     if "Films and shows" in body:
         return "films"
+    if "<h2>Books</h2>" in body or "<h3>Books &mdash;" in body:
+        return "books"
     if "Printing and folding" in body or "What goes where" in body:
         return "guide"
     return "notes"
@@ -291,7 +319,7 @@ function run(){
     });
   }
 
-  if (kind === "films"){
+  if (kind === "films" || kind === "books"){
     const tables = pad.querySelectorAll("table.g");
     const grid = tables[0], axis = tables[1];
     const rows = [...grid.rows];
@@ -369,7 +397,12 @@ def build(size, idx, body, turned, kind):
         "HABIT_NAMES": str(HABITS),
         "HABIT_DENSITY": str([0.78, 0.34, 0.55, 0.62, 0.41]),
         "HABIT_OFFSET": 0 if "The year in habits" in body else 3,
+        # the books page is the same chart, so it is filled by the same code
+        # from its own pool
         "WATCHED": json.dumps(
+            watch_entries(BOOK_COUNTS, BOOKS, AUDIOBOOKS, AUDIO_PER_2_MONTHS,
+                          "P ", "A ")
+            if kind == "books" else
             watch_entries(COUNTS, MOVIES, SERIES, SERIES_PER_2_MONTHS)),
         "FILM_OFFSET": 0 if ("Jul to Dec" not in body) else 6,
         "NOTE_LINES": str(NOTES),

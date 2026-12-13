@@ -13,16 +13,16 @@ A year of life-tracking pages, sized for Regular (110 × 210 mm) and Passport
   how many, one or two to a page, numbering, typeface, cover, working lines,
   and a seed.
 
-**Print the `-A4` files.** They are the same eight pages imposed onto A4 with
+**Print the `-A4` files.** They are the same pages imposed onto A4 with
 cut and fold marks. The plain files are reading copies at true insert size.
 
 ```
-regular/   year-book-regular-A4.pdf     4 sides, A4 landscape   ← print this
-           year-book-regular.pdf        8 pages, 110 × 210 mm
+regular/   year-book-regular-A4.pdf     6 sides, A4 landscape   ← print this
+           year-book-regular.pdf       12 pages, 110 × 210 mm
            sudoku-regular-A4.pdf       10 sides, A4 landscape   ← print this
            sudoku-regular.pdf          20 pages, 110 × 210 mm
 passport/  year-book-passport-A4.pdf    4 sides, A4 portrait    ← print this
-           year-book-passport.pdf      12 pages, 89 × 124 mm
+           year-book-passport.pdf      16 pages, 89 × 124 mm
            sudoku-passport-A4.pdf       6 sides, A4 portrait    ← print this
            sudoku-passport.pdf         20 pages, 89 × 124 mm
 ```
@@ -43,8 +43,9 @@ python make_pdfs.py         # renders all four PDFs with headless Chrome
 
 ## The pages
 
-Regular is 8 pages, passport 12 (it needs two pages for the films chart, so
-the spare pages fall differently). Passport numbers in brackets:
+Regular is 12 pages, passport 16 (it needs two pages each for the films and
+books charts, so the spare pages fall differently). Passport numbers in
+brackets:
 
 | | |
 |---|---|
@@ -52,8 +53,11 @@ the spare pages fall differently). Passport numbers in brackets:
 | 2 | **Every day of the year** — 12 × 31 grid, turned sideways |
 | 3–4 | **The year in habits** — six blank-labelled 12 × 31 grids, three per page |
 | 5 | **Films and shows** — months across the bottom, titles stacked up (passport: 6–7, six months each, facing) |
-| 6–7 | **World time chart** — zone map and every standard offset, then the conversion table (passport: 8–9) |
-| 8 | **Printing and folding** — the whole procedure, on the page (passport: 10–11) |
+| 6 | **Books** — the same chart for what you read (passport: 8–9) |
+| 8–9 | **World time chart** — zone map and every standard offset, then the conversion table (passport: 10–11) |
+| 12 | **Printing and folding** — the whole procedure, on the page (passport: 14–15) |
+
+The rest are ruled note pages, put there by the spare-page rules below.
 
 ### World time chart
 
@@ -112,20 +116,25 @@ dotted border — shade it out yourself in a common year.
 
 ## Turned pages
 
-The year grid and the films chart are printed sideways on the same sheet — turn
+The year grid and the two stack charts are printed sideways on the same sheet — turn
 the notebook a quarter turn **clockwise** to read them. Turned this way the year
 grid reads months down the left and days 1–31 across, matching the usual
 heat-map layout, with the long edge of the paper carrying the 31 days.
 
-## Films chart
+## Films and books charts
 
+The same chart twice, once for what you watched and once for what you read.
 Months run along the x-axis. Each column is 10 boxes tall, stacking upward, so
-the columns grow into a bar chart of the year's watching. Regular gives you
+the columns grow into a bar chart of the year. Regular gives you
 16 mm of writing width per box over 7 mm of height; passport splits the year
-across two pages to get 19 mm per box. Start each line with an F or a T for a
-film or a TV series; a box under the axis takes the month's count.
+across two pages to get 19 mm per box. A box under the axis takes the month's
+count.
 
-10 boxes × 12 months = 120 slots.
+Start each line with a letter for the format, so the mix is readable at a
+glance without a second column: **F** or **T** for a film or a TV series,
+**P**, **E** or **A** for a print book, an ebook or an audiobook.
+
+10 boxes × 12 months = 120 slots on each chart.
 
 ## Printing
 
@@ -211,9 +220,9 @@ works the rest out:
 | `at_end` | it goes at the back |
 
 So the world time chart's map always lands on a left-hand page with the table
-opposite, and on passport — where the films chart is two pages instead of one
-— a spare page appears earlier to keep both halves of the year in view at
-once. Change the size and the padding moves on its own.
+opposite, and on passport — where the films and books charts are two pages
+each instead of one — a spare page appears earlier to keep both halves of the
+year in view at once. Change the size and the padding moves on its own.
 
 Whatever is left over goes just before the last insert, except for one case:
 a two-page ending can only face if a page goes *after* it, so the booklet

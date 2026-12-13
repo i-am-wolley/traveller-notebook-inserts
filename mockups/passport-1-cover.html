@@ -64,7 +64,7 @@ body { background: #d9d6cf; margin: 0; padding: 8mm; }
 .sheet::after { content: ""; position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(105deg, rgba(0,0,0,.030), rgba(0,0,0,0) 32%,
               rgba(0,0,0,0) 72%, rgba(0,0,0,.045)); }
-</style></head><body data-kind='cover'><div class='sheet R'><div class='pad'><div class='cover'><div style='height:16%'></div><h1>The&nbsp;Year</h1><div class='rule'></div><p class='sub'>Every day, six habits, everything watched</p><div class='mid'></div><div class='sub'>Year</div><div class='wbox' style='height:15.2mm'></div></div></div></div><script>const SEED = 1037;
+</style></head><body data-kind='cover'><div class='sheet R'><div class='pad'><div class='cover'><div style='height:16%'></div><h1>The&nbsp;Year</h1><div class='rule'></div><p class='sub'>Every day, six habits, everything watched and read</p><div class='mid'></div><div class='sub'>Year</div><div class='wbox' style='height:15.2mm'></div></div></div></div><script>const SEED = 1037;
 const INK = "#243a63";
 const INK_ALT = "#2b2b33";
 const HAND = '"Ink Free", "Segoe Print", "Bradley Hand ITC", cursive';
@@ -242,7 +242,7 @@ function run(){
     });
   }
 
-  if (kind === "films"){
+  if (kind === "films" || kind === "books"){
     const tables = pad.querySelectorAll("table.g");
     const grid = tables[0], axis = tables[1];
     const rows = [...grid.rows];

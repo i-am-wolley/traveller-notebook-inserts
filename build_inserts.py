@@ -2,9 +2,9 @@
 """Build the printable Year Book inserts for a Traveller's Notebook.
 
 Page types: a cover, a year-at-a-glance heat grid (turned on its side), six
-blank-labelled habit grids, a films-and-shows stack chart, the world time
-chart spread, notes and the printing guide. Puzzles are their own booklet -
-see build_sudoku.py.
+blank-labelled habit grids, a films-and-shows stack chart, the same chart again
+for books, the world time chart spread, notes and the printing guide. Puzzles
+are their own booklet - see build_sudoku.py.
 
     python build_inserts.py && python make_pdfs.py
 """
@@ -23,7 +23,7 @@ HABITS = 6
 def p_cover(s):
     return ("<div class='cover'><div style='height:16%%'></div>"
             "<h1>The&nbsp;Year</h1><div class='rule'></div>"
-            "<p class='sub'>Every day, six habits, everything watched</p>"
+            "<p class='sub'>Every day, six habits, everything watched and read</p>"
             "<div class='mid'></div>"
             "<div class='sub'>Year</div>"
             "<div class='wbox' style='height:%smm'></div></div>" % (s["h2"] * 1.9))
@@ -69,8 +69,12 @@ def p_habits(s, n, first):
             "justify-content:space-around'>" + blocks + "</div></div>")
 
 
-def p_films(s, months, part, parts):
-    """Months across the bottom, titles stacked up each column like a bar chart."""
+def p_stack(s, months, part, parts, title, blurb):
+    """Months across the bottom, titles stacked up each column like a bar chart.
+
+    The same chart serves everything that is counted by title and started in a
+    given month; `title` and `blurb` are all that differ between films and
+    books."""
     w, h = padh(s), padw(s)            # turned on its side
     n = len(months)
     colw = w / float(n)
@@ -88,12 +92,9 @@ def p_films(s, months, part, parts):
     counts = "".join("<td style='border:0.4pt solid #b4b4b4;height:%.2fmm'></td>"
                      % count_mm for _ in months)
 
-    head = ("<h2>Films and shows</h2>"
-            "<p class='sub'>One title per box, stacked up from the bottom of the "
-            "month you started it. Start the line with F or T for a film or a "
-            "series; the count for the month goes in the box under the axis.</p>"
+    head = ("<h2>%s</h2><p class='sub'>%s</p>" % (title, blurb)
             if part == 1 else
-            "<h3>Films and shows &mdash; %s to %s</h3>" % (months[0], months[-1]))
+            "<h3>%s &mdash; %s to %s</h3>" % (title, months[0], months[-1]))
     total = ("Total for these six months ______" if parts > 1
              else "Total for the year ______")
     return (head +
@@ -104,6 +105,23 @@ def p_films(s, months, part, parts):
             "<div class='sub' style='margin-top:1.4mm'>%s</div>"
             % (INK, "<col style='width:%.3fmm'>" % colw * n, cells,
                "<col style='width:%.3fmm'>" % colw * n, labs, counts, total))
+
+
+FILMS_BLURB = ("One title per box, stacked up from the bottom of the month you "
+               "started it. Start the line with F or T for a film or a series; "
+               "the count for the month goes in the box under the axis.")
+
+BOOKS_BLURB = ("One title per box, stacked up from the bottom of the month you "
+               "started it. Start the line with P, E or A for print, ebook or "
+               "audio; the count for the month goes in the box under the axis.")
+
+
+def p_films(s, months, part, parts):
+    return p_stack(s, months, part, parts, "Films and shows", FILMS_BLURB)
+
+
+def p_books(s, months, part, parts):
+    return p_stack(s, months, part, parts, "Books", BOOKS_BLURB)
 
 
 def p_blank(s):
@@ -332,15 +350,16 @@ def inserts(size):
                 lambda i, n, c=chunks: (p_habits(s, c[i], i == 0), False),
                 len(chunks), Fit()))
 
-    if big:
-        out.append(("films and shows",
-                    lambda i, n: (p_films(s, MONTHS, 1, 1), True), 1, Fit()))
-    else:
-        # two halves of the year, kept facing so the whole year is in view
-        out.append(("films and shows",
-                    lambda i, n: (p_films(s, MONTHS[6 * i:6 * i + 6],
-                                          i + 1, 2), True),
-                    2, Fit(spread=True)))
+    for key, fn in (("films and shows", p_films), ("books", p_books)):
+        if big:
+            out.append((key, lambda i, n, f=fn: (f(s, MONTHS, 1, 1), True),
+                        1, Fit()))
+        else:
+            # two halves of the year, kept facing so the whole year is in view
+            out.append((key,
+                        lambda i, n, f=fn: (f(s, MONTHS[6 * i:6 * i + 6],
+                                             i + 1, 2), True),
+                        2, Fit(spread=True)))
 
     tz = [build_extras.p_timezone_map, build_extras.p_timezone_table]
     out.append(("world time chart",

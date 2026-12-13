@@ -30,19 +30,43 @@
   "turned": true
  },
  {
-  "name": "regular-6-timezone",
+  "name": "regular-6-books",
+  "size": "regular",
+  "kind": "books",
+  "turned": true
+ },
+ {
+  "name": "regular-7-notes",
+  "size": "regular",
+  "kind": "notes",
+  "turned": false
+ },
+ {
+  "name": "regular-8-timezone",
   "size": "regular",
   "kind": "timezone",
   "turned": false
  },
  {
-  "name": "regular-7-timezone",
+  "name": "regular-9-timezone",
   "size": "regular",
   "kind": "timezone",
   "turned": false
  },
  {
-  "name": "regular-8-guide",
+  "name": "regular-10-notes",
+  "size": "regular",
+  "kind": "notes",
+  "turned": false
+ },
+ {
+  "name": "regular-11-notes",
+  "size": "regular",
+  "kind": "notes",
+  "turned": false
+ },
+ {
+  "name": "regular-12-guide",
   "size": "regular",
   "kind": "guide",
   "turned": false
@@ -90,31 +114,55 @@
   "turned": true
  },
  {
-  "name": "passport-8-timezone",
+  "name": "passport-8-books",
+  "size": "passport",
+  "kind": "books",
+  "turned": true
+ },
+ {
+  "name": "passport-9-books",
+  "size": "passport",
+  "kind": "books",
+  "turned": true
+ },
+ {
+  "name": "passport-10-timezone",
   "size": "passport",
   "kind": "timezone",
   "turned": false
  },
  {
-  "name": "passport-9-timezone",
+  "name": "passport-11-timezone",
   "size": "passport",
   "kind": "timezone",
-  "turned": false
- },
- {
-  "name": "passport-10-guide",
-  "size": "passport",
-  "kind": "guide",
-  "turned": false
- },
- {
-  "name": "passport-11-guide",
-  "size": "passport",
-  "kind": "guide",
   "turned": false
  },
  {
   "name": "passport-12-notes",
+  "size": "passport",
+  "kind": "notes",
+  "turned": false
+ },
+ {
+  "name": "passport-13-notes",
+  "size": "passport",
+  "kind": "notes",
+  "turned": false
+ },
+ {
+  "name": "passport-14-guide",
+  "size": "passport",
+  "kind": "guide",
+  "turned": false
+ },
+ {
+  "name": "passport-15-guide",
+  "size": "passport",
+  "kind": "guide",
+  "turned": false
+ },
+ {
+  "name": "passport-16-notes",
   "size": "passport",
   "kind": "notes",
   "turned": false

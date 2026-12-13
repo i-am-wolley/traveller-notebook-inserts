@@ -49,9 +49,10 @@ Always run them in that order — `build_imposed` imports the other two, and
 - **Every column numbered 1–31.** Font is `clamp(3.2, cell_mm * 2.0, 5.6)` pt —
   two digits are ~1.11 em, so that factor keeps them inside even the 2.19 mm
   passport habit cells. Do not size type from a mm value without converting.
-- **Turned pages.** The year grid and films chart are rotated a quarter turn on
-  the same portrait sheet via `.turn` (`translateY(padh) rotate(-90deg)`, origin
-  top-left). Read by turning the notebook **clockwise**.
+- **Turned pages.** The year grid and the two stack charts are rotated a
+  quarter turn on the same portrait sheet via `.turn` (`translateY(padh)
+  rotate(-90deg)`, origin top-left). Read by turning the notebook
+  **clockwise**.
 - **Gutter.** Odd pages get class `R` (wide margin left), even pages `L` (wide
   margin right), so the spine margin always falls into the fold.
 - **The time chart reads from one base city.** `BASE` in `build_extras.py`
@@ -111,6 +112,13 @@ the habit-definition and good-day-definition tables); the F/T gutter column
 inside each film box (it put a second vertical line in every month and broke
 alignment with the month axis — F or T now goes at the start of the title).
 
+**Films and books are one chart, built twice.** `p_stack` in
+`build_inserts.py` and `pStack` in `docs/js/pages.js` take a title and a blurb
+and nothing else; `p_films`/`p_books` and `pFilms`/`pBooks` are four-line
+wrappers. Both use `film_rows` for the row count - books deliberately does not
+get a geometry key of its own, so the two charts cannot drift apart. The
+format tag at the start of a line is F/T for watching and P/E/A for reading.
+
 Habit names are **blank rules** by design — the owner fills them in.
 
 ## Verifying layout
@@ -135,8 +143,13 @@ for inspection. Chrome renders `file://` fine for PDF export, though.
 by decorating the real rendered DOM rather than re-deriving cell coordinates —
 so they stay correct when the layout changes. Details and the knobs for the
 sample data are in `mockups/README.md`. The watch list uses real 2024-2026
-releases, capped at 3 series per 2-month block; the habits, notes and figures
-are made up.
+releases, capped at 3 series per 2-month block, and the books page runs the
+same routine over its own pools; the habits, notes and figures are made up.
+
+`build_mockup.py` writes every page of both booklets and does *not* clean up
+after itself - the page number is in each filename, so delete
+`mockups/*.html` and `*.png` before rebuilding whenever the page count
+changed, or stale files linger.
 
 Chrome rejects `--default-background-color=0`; it wants a hex RGB(A) value, or
 just omit the flag.

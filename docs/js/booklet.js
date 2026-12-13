@@ -68,6 +68,28 @@ export const CATALOGUE = [
       }]),
   },
   {
+    id: 'books',
+    name: 'Books',
+    blurb: 'The same stack chart for what you read. One page on regular, two '
+      + 'on passport, kept facing.',
+    fit: (s) => (s.w > 100 ? {} : { spread: true }),
+    pages: (s) => (s.w > 100
+      ? [{
+        label: 'Books',
+        turned: true,
+        paint: (d, sz, p) => P.pBooks(d, sz, p, MONTHS, 1, 1),
+      }]
+      : [{
+        label: 'Books — Jan to Jun',
+        turned: true,
+        paint: (d, sz, p) => P.pBooks(d, sz, p, MONTHS.slice(0, 6), 1, 2),
+      }, {
+        label: 'Books — Jul to Dec',
+        turned: true,
+        paint: (d, sz, p) => P.pBooks(d, sz, p, MONTHS.slice(6), 2, 2),
+      }]),
+  },
+  {
     id: 'timezone',
     name: 'World time chart',
     blurb: 'Zone map and every standard offset, then the conversion table. '

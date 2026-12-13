@@ -246,7 +246,7 @@ function run(){
     });
   }
 
-  if (kind === "films"){
+  if (kind === "films" || kind === "books"){
     const tables = pad.querySelectorAll("table.g");
     const grid = tables[0], axis = tables[1];
     const rows = [...grid.rows];

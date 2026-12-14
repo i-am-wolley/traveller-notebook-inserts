@@ -368,10 +368,11 @@ function marks(d, sizeKey, sideNo, folded) {
     d.line(x0 + pw, 0, x0 + pw, ah, fold);
     lab(x0 - 1.6, ah - 6, 'CUT', true);
     lab(x0 + pw * 2 + 4.6, ah - 6, 'CUT', true);
-    lab(7.6, ah - 6, `SHEET ${Math.floor(sideNo / 2) + 1} · `
-      + `${sideNo % 2 === 0 ? 'FRONT' : 'BACK'}`, true);
+    const face = sideNo % 2 === 0
+      ? 'FRONT' : 'BACK, A HALF TURN ROUND ON PURPOSE';
+    lab(7.6, ah - 6, `SHEET ${Math.floor(sideNo / 2) + 1} · ${face}`, true);
     lab(aw - 9.4, ah - 6,
-      'A4 LANDSCAPE · DUPLEX ON THE SHORT EDGE · PRINT AT 100%', true);
+      'A4 LANDSCAPE · DUPLEX ON THE LONG EDGE · PRINT AT 100%', true);
     return;
   }
 
@@ -399,9 +400,14 @@ export function imposedPdf(sizeKey, pages) {
   const sides = a4Plan(sizeKey, n);
   sides.forEach((slots, i) => {
     const sheet = pdf.page(g.aw, g.ah);
+    // a long-edge flip turns the landscape sheet top to bottom, so its back
+    // is laid down a half turn round to land behind the front
+    const turned = sizeKey === 'regular' && i % 2 === 1;
+    if (turned) sheet.half(g.aw, g.ah);
     for (const [pno, x, y] of slots) {
       paintPage(sheet, sizeKey, pages[pno - 1], pno, x, y);
     }
+    if (turned) sheet.pop();
     marks(sheet, sizeKey, i, n / 4);
   });
   return pdf;

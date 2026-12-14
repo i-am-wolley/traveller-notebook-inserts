@@ -192,23 +192,26 @@ def _a4_diagram(s, size, n):
         groups = [[sd] for sd in sides]
         labels = ["Sheet %d %s" % (j // 2 + 1, "front" if j % 2 == 0 else "back")
                   for j in range(len(sides))]
+        # the back side is printed a half turn round, so draw it that way
+        flips = [j % 2 == 1 for j in range(len(sides))]
     else:                                # one A4 portrait per two folded sheets
         bw = (cw - 6) / 2.0
         bh = bw * 297 / 210.0
-        groups, labels = [], []
+        groups, labels, flips = [], [], []
         for p in range(0, folded, 2):
             for off, word in ((0, "front"), (1, "back")):
                 g = [sides[2 * p + off]]
                 if p + 1 < folded:
                     g.append(sides[2 * (p + 1) + off])
                 groups.append(g)
+                flips.append(False)
                 labels.append("A4 %s%s"
                               % (("%d " % (p // 2 + 1)) if folded > 2 else "",
                                  word))
 
     fs = 3.6 if s["w"] > 100 else 2.9
     out = []
-    for g, lab in zip(groups, labels):
+    for g, lab, flip in zip(groups, labels, flips):
         inner = []
         m = len(g)
         for k, (l, r) in enumerate(g):
@@ -216,11 +219,12 @@ def _a4_diagram(s, size, n):
             hgt = (100.0 / m) - (6 if m > 1 else 0)
             inner.append(
                 "<div style='position:absolute;left:8%%;right:8%%;top:%.1f%%;"
-                "height:%.1f%%;border:0.4pt solid #9a9a9a;display:flex'>"
+                "height:%.1f%%;border:0.4pt solid #9a9a9a;display:flex%s'>"
                 "<div style='flex:1;display:flex;align-items:center;"
                 "justify-content:center;border-right:0.4pt dashed #2b2b2b'>%d</div>"
                 "<div style='flex:1;display:flex;align-items:center;"
-                "justify-content:center'>%d</div></div>" % (top, hgt, l, r))
+                "justify-content:center'>%d</div></div>"
+                % (top, hgt, ";transform:rotate(180deg)" if flip else "", l, r))
         out.append(
             "<div style='width:%.1fmm'>"
             "<div style='position:relative;width:100%%;height:%.1fmm;"
@@ -246,15 +250,17 @@ def p_print_guide(s, size, n=8, stem="year-book"):
     steps = [
         ("Print", "Open <b>%s</b> &mdash; the imposed file, not this one. A4, "
                   "%s, <b>100%% / Actual size</b> (never Fit to page), "
-                  "double-sided, flipping on the <b>%s edge</b>. %s." %
+                  "double-sided, flipping on the <b>long edge</b> &mdash; the "
+                  "same setting for both sizes. %s.%s" %
          (f, "landscape" if land else "portrait",
-          "short" if land else "long",
           say(papers, "One sheet of paper comes out",
-              "%d sheets of paper come out"))),
-        ("Check", "Hold a sheet up to the light. The back of page&nbsp;1 must be "
-                  "page&nbsp;2, the same way up. If it is upside down or the wrong "
-                  "page, your printer flipped on the other edge &mdash; change that "
-                  "setting and print again."),
+              "%d sheets of paper come out"),
+          " The back of each sheet prints a half turn round on purpose."
+          if land else "")),
+        ("Check", "Fold one sheet down the centre line and thumb through: "
+                  "page&nbsp;2 must sit behind page&nbsp;1, the same way up. If "
+                  "not, your printer flipped on the other edge &mdash; change "
+                  "that setting and print again."),
         ("Cut", "Trim along the dashed cut lines. %s" %
          ("Two of them, one down each side. Nothing to trim top or bottom "
           "&mdash; the insert is exactly A4 height."
@@ -308,9 +314,9 @@ def p_print_guide(s, size, n=8, stem="year-book"):
                  "".join("<tr><td>%s</td><td style='font-weight:700'>%s</td></tr>"
                          % m for m in meas)))
     wrong = ("<h3>If it comes out wrong</h3>"
-             "<p class='sub'>Backs mismatched means the wrong duplex flip edge. "
-             "Right order but the wrong size means something scaled the print "
-             "&mdash; set it back to 100%.</p>")
+             "<p class='sub'>Backs upside down or mismatched means the wrong "
+             "duplex flip edge. Right order but the wrong size means something "
+             "scaled the print &mdash; set it back to 100%.</p>")
 
     head = "<h2>Printing and folding</h2>"
     if s["w"] > 100:

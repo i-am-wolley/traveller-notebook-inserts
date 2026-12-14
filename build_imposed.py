@@ -1,8 +1,12 @@
 # -*- coding: utf-8 -*-
 """Impose the Year Book onto A4 sheets, with cut and fold marks.
 
-Regular: two pages side by side on A4 landscape, two sheets, duplex short edge.
-Passport: four pages on A4 portrait (two folded sheets stacked), duplex long edge.
+Both sizes duplex on the LONG edge, so the driver setting never changes.
+Regular: two pages side by side on A4 landscape, two sheets. A long-edge flip
+turns a landscape sheet top to bottom, so each back side is laid down a half
+turn round to land behind its front.
+Passport: four pages on A4 portrait (two folded sheets stacked); there the
+long edge is the vertical one, so the back needs no turn.
 
     python build_imposed.py && python make_pdfs.py
 """
@@ -79,9 +83,11 @@ def marks(size, side_no, folded):
         out.append(label(x0 + pw * 2 + 3, ah - 6, "CUT", rotate=True))
         out.append(label(6, ah - 6, "SHEET %d &middot; %s"
                          % (side_no // 2 + 1,
-                            "FRONT" if side_no % 2 == 0 else "BACK"), rotate=True))
+                            "FRONT" if side_no % 2 == 0
+                            else "BACK, A HALF TURN ROUND ON PURPOSE"),
+                         rotate=True))
         out.append(label(aw - 11, ah - 6, "A4 LANDSCAPE &middot; DUPLEX ON THE "
-                         "SHORT EDGE &middot; PRINT AT 100%", rotate=True))
+                         "LONG EDGE &middot; PRINT AT 100%", rotate=True))
         return "".join(out)
 
     yt, yb = g["ytop"], g["ybot"]
@@ -120,6 +126,13 @@ body { background: #fff; }
 .sheet { page-break-after: auto !important; break-after: auto !important; }
 """ % ("%smm" % aw, "%smm" % ah, aw, ah)
 
+    if size == "regular":
+        # a long-edge flip turns the landscape sheet top to bottom, so the back
+        # side is laid down a half turn round to land behind the front
+        extra += (".rot { position: absolute; left: 0; top: 0; "
+                  "width: %smm; height: %smm; transform: rotate(180deg); }\n"
+                  % (aw, ah))
+
     out = []
     for i, side in enumerate(sides):
         slots = []
@@ -132,8 +145,11 @@ body { background: #fff; }
                 "<div class='slot' style='left:%.2fmm;top:%.2fmm'>"
                 "<div class='sheet %s'><div class='pad'>%s</div></div></div>"
                 % (x, y, "R" if pno % 2 else "L", inner))
+        body = "".join(slots)
+        if size == "regular" and i % 2:
+            body = "<div class='rot'>%s</div>" % body
         out.append("<div class='a4'>%s%s</div>\n"
-                   % ("".join(slots), marks(size, i, folded)))
+                   % (body, marks(size, i, folded)))
 
     return ("<!doctype html><html><head><meta charset='utf-8'>"
             "<title>%s</title><style>%s%s</style></head>"

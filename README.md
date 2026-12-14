@@ -145,7 +145,10 @@ Print the **`-A4` file** at **100% / actual size** — never "fit to page". The
 imposition and page ordering are already baked in, so don't use your print
 dialog's booklet mode on top of it.
 
-**Regular.** A4 **landscape**, double-sided, flipping on the **short edge**. One
+**Regular.** A4 **landscape**, double-sided, flipping on the **long edge** —
+the same duplex setting as passport, so you never have to change it. A
+long-edge flip turns a landscape sheet top to bottom, so each back side is
+laid out a half turn round on purpose and comes out the right way up. One
 sheet per folded signature. Each is 297 × 210 mm carrying two 110 × 210 pages side by side; cut
 38.5 mm in from each side, nothing off the top or bottom, fold down the centre.
 
@@ -156,8 +159,9 @@ separates the two folded sheets — then fold each down the centre.
 
 Then nest the sheets in order and check the page numbers run 1 to 16.
 
-**If the backs don't match the fronts**, your printer flipped on the other edge.
-Change that one setting and reprint; nothing else needs to change.
+**If the backs come out upside down or don't match the fronts**, your printer
+flipped on the other edge. Change that one setting and reprint; nothing else
+needs to change.
 
 The imposition is the usual saddle stitch: folded sheet *k* carries the *k*th
 pair in from each end. For 16 pages that is 16|1, 2|15 on the outer sheet, then

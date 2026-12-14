@@ -81,19 +81,31 @@ Always run them in that order — `build_imposed` imports the other two, and
 Saddle-stitched, any multiple of 4. `imposition(n)` gives folded sheet *k* the
 *k*th pair in from each end; 8 pages still comes out as `8|1, 2|7, 6|3, 4|5`.
 
-- Regular: A4 **landscape**, 2-up, one A4 per folded sheet, duplex **short
-  edge**.
-- Passport: A4 **portrait**, 4-up (two folded sheets stacked per A4), duplex
-  **long edge**. With an odd number of folded sheets the last A4 carries only
-  its top half.
+**Both sizes duplex on the long edge**, so the owner never changes the driver
+setting between jobs.
+
+- Regular: A4 **landscape**, 2-up, one A4 per folded sheet. The fold is
+  vertical, but a long-edge flip turns a landscape sheet top to bottom, so
+  every **back side is laid down a half turn round** (`.rot` in the imposed
+  HTML, `Surface.half` in `docs/js`) to land behind its front. The marks and
+  waste labels stay the right way up — only the pages turn.
+- Passport: A4 **portrait**, 4-up (two folded sheets stacked per A4). There the
+  long edge is the vertical one, so the back needs no turn. With an odd number
+  of folded sheets the last A4 carries only its top half.
 
 `a4_geometry()` in `build_inserts.py` is the single source of truth — both the
 imposed file and the measurements printed on the guide page read from it. Keep
 it that way; the numbers drifting apart is the obvious failure mode.
 
-Duplex flip edge varies by driver, so the guide page tells the owner to verify
-physically (back of page 1 must be page 2, same way up) rather than trusting a
-setting.
+Drivers disagree about what the flip edge means, so the guide page tells the
+owner to verify physically — fold a sheet and check page 2 sits behind page 1
+the same way up — rather than trusting a setting. The check is phrased against
+the folded sheet, not the flat one, because on regular the flat back is
+deliberately upside down.
+
+The `_a4_diagram` thumbnails (and `a4Diagram` in `docs/js/pages.js`) mirror
+this: regular back sides draw their pair a half turn round, so the diagram
+matches the paper.
 
 **Puzzles are not part of the Year Book.** They were, briefly; the owner
 split them out. `build_inserts.py` has no sudoku, the booklet builder's

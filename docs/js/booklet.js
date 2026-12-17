@@ -351,8 +351,6 @@ function marks(d, sizeKey, sideNo, folded) {
   const { aw, ah, pw, ph, x0 } = g;
   const dash = { color: MARK, w: 0.141, dash: 1.2 };
   const fold = { color: '#c4c4c4', w: 0.141, dash: 1.2 };
-  d.line(x0, 0, x0, ah, dash);
-  d.line(x0 + pw * 2, 0, x0 + pw * 2, ah, dash);
 
   const lab = (x, y, t, rot) => {
     if (!rot) {
@@ -365,16 +363,23 @@ function marks(d, sizeKey, sideNo, folded) {
   };
 
   if (sizeKey === 'regular') {
-    d.line(x0 + pw, 0, x0 + pw, ah, fold);
-    lab(x0 - 1.6, ah - 6, 'CUT', true);
-    lab(x0 + pw * 2 + 4.6, ah - 6, 'CUT', true);
-    lab(7.6, ah - 6, `SHEET ${Math.floor(sideNo / 2) + 1} · `
-      + `${sideNo % 2 === 0 ? 'FRONT' : 'BACK'}`, true);
-    lab(aw - 9.4, ah - 6,
-      'A4 LANDSCAPE · DUPLEX ON THE SHORT EDGE · PRINT AT 100%', true);
+    // the frame is turned a quarter onto the page, so its long axis runs down
+    // the sheet: the cuts and the fold go across, and the labels read along
+    // the top rather than up the side
+    d.line(0, x0, ah, x0, dash);
+    d.line(0, x0 + pw * 2, ah, x0 + pw * 2, dash);
+    d.line(0, x0 + pw, ah, x0 + pw, fold);
+    lab(6, x0 - 3, 'CUT');
+    lab(6, x0 + pw * 2 + 5, 'CUT');
+    lab(6, 8, `SHEET ${Math.floor(sideNo / 2) + 1} · `
+      + `${sideNo % 2 === 0 ? 'FRONT' : 'BACK'}`);
+    lab(6, aw - 9,
+      'A4 PORTRAIT · DUPLEX ON THE SHORT EDGE · PRINT AT 100%');
     return;
   }
 
+  d.line(x0, 0, x0, ah, dash);
+  d.line(x0 + pw * 2, 0, x0 + pw * 2, ah, dash);
   const pair = Math.floor(sideNo / 2);
   const topSheet = pair * 2 + 1;
   const hasBottom = topSheet < folded;
@@ -397,10 +402,20 @@ export function imposedPdf(sizeKey, pages) {
   const n = pages.length;
   const pdf = new Pdf(`Year Book A4 - ${sizeKey}`);
   const sides = a4Plan(sizeKey, n);
+  // the slots are measured in an aw x ah frame; regular turns that frame a
+  // quarter onto a portrait page, so both sizes print portrait
+  const [sw, sh] = g.turned ? [g.ah, g.aw] : [g.aw, g.ah];
   sides.forEach((slots, i) => {
-    const sheet = pdf.page(g.aw, g.ah);
+    const sheet = pdf.page(sw, sh);
     for (const [pno, x, y] of slots) {
-      paintPage(sheet, sizeKey, pages[pno - 1], pno, x, y);
+      if (g.turned) {
+        // the page's own (u, v) has to land at (sw - y - v, x + u)
+        sheet.quarter(sw - y, x);
+        paintPage(sheet, sizeKey, pages[pno - 1], pno);
+        sheet.pop();
+      } else {
+        paintPage(sheet, sizeKey, pages[pno - 1], pno, x, y);
+      }
     }
     marks(sheet, sizeKey, i, n / 4);
   });

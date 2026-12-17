@@ -1,8 +1,19 @@
 # -*- coding: utf-8 -*-
 """Impose the Year Book onto A4 sheets, with cut and fold marks.
 
-Regular: two pages side by side on A4 landscape, two sheets, duplex short edge.
-Passport: four pages on A4 portrait (two folded sheets stacked), duplex long edge.
+Both sizes print A4 portrait, so the page setup never changes between jobs.
+
+Regular: two pages side by side in a 297 x 210 frame which is then turned a
+quarter onto the portrait page, so the pair prints stacked and sideways and the
+fold runs across the sheet. That is the same ink on the same paper as the old
+landscape file - only the page box turns - so it still wants duplex on the
+short edge.
+Passport: four pages laid out portrait already (two folded sheets stacked),
+fold down the middle, duplex long edge.
+
+The flip edge differs because the folds do: a 2-up saddle stitch needs the flip
+hinged parallel to its fold, and 220 mm of pages only fits across the paper the
+long way, so regular's fold can only ever run the other way to passport's.
 
     python build_imposed.py && python make_pdfs.py
 """
@@ -29,7 +40,7 @@ def plan(size, n):
     folded = n // 4
 
     if size == "regular":
-        # one A4 landscape per folded sheet, two pages side by side
+        # one A4 per folded sheet; in the frame the two pages sit side by side
         y = g["y0"]
         return g["aw"], g["ah"], g["orient"], [
             [(l, xl, y), (r, xr, y)] for l, r in sides]
@@ -71,19 +82,24 @@ def marks(size, side_no, folded):
     """Cut lines, fold lines and waste-margin labels for one printed side."""
     g = a4_geometry(size)
     aw, ah, pw, ph, x0 = g["aw"], g["ah"], g["pw"], g["ph"], g["x0"]
-    out = [vline(x0, 0, ah, "dashed"), vline(x0 + pw * 2, 0, ah, "dashed")]
 
     if size == "regular":
-        out.append(vline(x0 + pw, 0, ah, "dashed", "#c4c4c4"))   # fold
-        out.append(label(x0 - 5, ah - 6, "CUT", rotate=True))
-        out.append(label(x0 + pw * 2 + 3, ah - 6, "CUT", rotate=True))
-        out.append(label(6, ah - 6, "SHEET %d &middot; %s"
+        # the frame is turned a quarter onto the page, so its long axis runs
+        # down the sheet: the cuts and the fold go across, and the labels read
+        # along the top rather than up the side
+        out = [hline(x0, 0, ah, "dashed"),
+               hline(x0 + pw * 2, 0, ah, "dashed"),
+               hline(x0 + pw, 0, ah, "dashed", "#c4c4c4")]       # fold
+        out.append(label(6, x0 - 5, "CUT"))
+        out.append(label(6, x0 + pw * 2 + 3, "CUT"))
+        out.append(label(6, 6, "SHEET %d &middot; %s"
                          % (side_no // 2 + 1,
-                            "FRONT" if side_no % 2 == 0 else "BACK"), rotate=True))
-        out.append(label(aw - 11, ah - 6, "A4 LANDSCAPE &middot; DUPLEX ON THE "
-                         "SHORT EDGE &middot; PRINT AT 100%", rotate=True))
+                            "FRONT" if side_no % 2 == 0 else "BACK")))
+        out.append(label(6, aw - 11, "A4 PORTRAIT &middot; DUPLEX ON THE "
+                         "SHORT EDGE &middot; PRINT AT 100%"))
         return "".join(out)
 
+    out = [vline(x0, 0, ah, "dashed"), vline(x0 + pw * 2, 0, ah, "dashed")]
     yt, yb = g["ytop"], g["ybot"]
     pair = side_no // 2                     # which piece of paper
     top_sheet = pair * 2 + 1
@@ -109,6 +125,10 @@ def build(size, bodies=None, title=None):
     bodies = pages(size) if bodies is None else bodies
     aw, ah, orient, sides = plan(size, len(bodies))
     folded = len(bodies) // 4
+    # the slots are measured in an aw x ah frame; regular turns that frame a
+    # quarter clockwise onto a portrait page, so both sizes print portrait
+    quarter = a4_geometry(size)["turned"]
+    sw, sh = (ah, aw) if quarter else (aw, ah)
 
     extra = """
 @page { size: %s %s; margin: 0; }
@@ -118,7 +138,14 @@ body { background: #fff; }
 .a4:last-child { page-break-after: auto; break-after: auto; }
 .slot { position: absolute; }
 .sheet { page-break-after: auto !important; break-after: auto !important; }
-""" % ("%smm" % aw, "%smm" % ah, aw, ah)
+""" % ("%smm" % sw, "%smm" % sh, sw, sh)
+
+    if quarter:
+        # Each page is laid out at the top left corner and turned into place by
+        # its own transform, so no box ever sticks out of the page before the
+        # turn. It matters: Chrome shrinks the whole document to fit when a box
+        # overhangs sideways, and clips what overhangs below.
+        extra += ".slot { left: 0; top: 0; transform-origin: top left; }\n"
 
     out = []
     for i, side in enumerate(sides):
@@ -128,10 +155,14 @@ body { background: #fff; }
             inner = body + foot(None if pno == 1 else pno)
             if turned:
                 inner = "<div class='turn'>%s</div>" % inner
+            # turned, the page's own (u, v) has to land at (sw - y - v, x + u)
+            box = (("transform:translate(%.2fmm,%.2fmm) rotate(90deg)"
+                    % (sw - y, x)) if quarter else
+                   ("left:%.2fmm;top:%.2fmm" % (x, y)))
             slots.append(
-                "<div class='slot' style='left:%.2fmm;top:%.2fmm'>"
+                "<div class='slot' style='%s'>"
                 "<div class='sheet %s'><div class='pad'>%s</div></div></div>"
-                % (x, y, "R" if pno % 2 else "L", inner))
+                % (box, "R" if pno % 2 else "L", inner))
         out.append("<div class='a4'>%s%s</div>\n"
                    % ("".join(slots), marks(size, i, folded)))
 

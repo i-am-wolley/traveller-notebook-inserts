@@ -174,6 +174,13 @@ class PdfPage {
     this._reset();
   }
 
+  // a quarter turn clockwise, which lays a page on its side on the imposed
+  // sheet. Local (u, v) lands at (ox - v, oy + u).
+  quarter(ox, oy) {
+    this.ops.push(`q 0 1 -1 0 ${f(ox)} ${f(oy)} cm`);
+    this._reset();
+  }
+
   // place a whole sub-drawing at an offset, used by the imposition
   at(ox, oy) {
     this.ops.push(`q 1 0 0 1 ${f(ox)} ${f(oy)} cm`);
@@ -370,6 +377,12 @@ export class CanvasSurface {
     const c = this.ctx;
     c.save();
     c.transform(0, -1, 1, 0, ox * this.k, (oy + depth) * this.k);
+  }
+
+  quarter(ox, oy) {
+    const c = this.ctx;
+    c.save();
+    c.transform(0, 1, -1, 0, ox * this.k, oy * this.k);
   }
 
   at(ox, oy) {

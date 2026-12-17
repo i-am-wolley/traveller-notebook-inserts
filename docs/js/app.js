@@ -223,9 +223,9 @@ function render() {
 
   const sheets = state.size === 'regular' ? n / 4 : Math.ceil(n / 8);
   $('dlnote').textContent = state.items.length
-    ? `${sheets} sheet${sheets === 1 ? '' : 's'} of A4, printed both sides, `
-      + `${state.size === 'regular' ? 'landscape, flipping on the short edge'
-        : 'portrait, flipping on the long edge'}.`
+    ? `${sheets} sheet${sheets === 1 ? '' : 's'} of A4 portrait, printed both `
+      + `sides, flipping on the `
+      + `${state.size === 'regular' ? 'short' : 'long'} edge.`
     : 'Add an insert to enable the downloads.';
 }
 

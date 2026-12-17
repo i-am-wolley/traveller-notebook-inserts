@@ -142,17 +142,22 @@ def p_notes(s):
 
 def a4_geometry(size):
     """Where the insert pages sit on the A4 sheet. The single source of truth for
-    both the imposed file and the cut measurements printed in the guide."""
+    both the imposed file and the cut measurements printed in the guide.
+
+    `aw` x `ah` is the frame the slots are measured in, not the printed page.
+    Regular lays out 297 x 210 and is `turned` a quarter onto a portrait page,
+    so both sizes print A4 portrait; see build_imposed.
+    """
     s = SIZES[size]
     pw, ph = s["w"], s["h"]
     if size == "regular":
         aw, ah = 297.0, 210.0
-        return dict(aw=aw, ah=ah, pw=pw, ph=ph, orient="landscape",
+        return dict(aw=aw, ah=ah, pw=pw, ph=ph, orient="portrait", turned=True,
                     x0=(aw - pw * 2) / 2.0, y0=(ah - ph) / 2.0, gap=0.0,
                     ytop=(ah - ph) / 2.0, ybot=None)
     aw, ah, gap = 210.0, 297.0, 9.0
     ytop = (ah - ph * 2 - gap) / 2.0
-    return dict(aw=aw, ah=ah, pw=pw, ph=ph, orient="portrait",
+    return dict(aw=aw, ah=ah, pw=pw, ph=ph, orient="portrait", turned=False,
                 x0=(aw - pw * 2) / 2.0, y0=ytop, gap=gap,
                 ytop=ytop, ybot=ytop + ph + gap)
 
@@ -181,20 +186,28 @@ def sheets(size, n):
 
 
 def _a4_diagram(s, size, n):
-    """Thumbnails of each A4 side, showing which insert page lands where."""
+    """Thumbnails of each A4 side, showing which insert page lands where.
+
+    Both sizes print A4 portrait. Passport puts its pages side by side with the
+    fold down the middle; regular turns its pair a quarter so they stack, which
+    is the only way 220 mm of page fits across a 210 mm sheet.
+    """
     sides = imposition(n)
-    land = size == "regular"
+    stack = size == "regular"
     cw = padw(s)
     folded = n // 4
-    if land:                             # one A4 landscape per folded sheet
-        bw = (cw - 4) / 2.0
-        bh = bw * 210 / 297.0
+    # a stacked thumbnail is half again as tall as the old landscape one, so
+    # the row count, not the width, is what has to be kept down: fit them in
+    # two rows where that still leaves a legible box
+    gap = 3.0 if stack else 6.0
+    across = min(6, max(4, -(-len(sides) // 2))) if stack else 2
+    bw = (cw - gap * (across - 1)) / across
+    bh = bw * 297 / 210.0
+    if stack:                            # one A4 per folded sheet, pages turned
         groups = [[sd] for sd in sides]
         labels = ["Sheet %d %s" % (j // 2 + 1, "front" if j % 2 == 0 else "back")
                   for j in range(len(sides))]
-    else:                                # one A4 portrait per two folded sheets
-        bw = (cw - 6) / 2.0
-        bh = bw * 297 / 210.0
+    else:                                # one A4 per two folded sheets
         groups, labels = [], []
         for p in range(0, folded, 2):
             for off, word in ((0, "front"), (1, "back")):
@@ -207,58 +220,80 @@ def _a4_diagram(s, size, n):
                                  word))
 
     fs = 3.6 if s["w"] > 100 else 2.9
+    cell = ("<div style='flex:1;display:flex;align-items:center;"
+            "justify-content:center%s'>%s</div>")
     out = []
     for g, lab in zip(groups, labels):
         inner = []
-        m = len(g)
-        for k, (l, r) in enumerate(g):
-            top = (k * 100.0 / m) + (3 if m > 1 else 0)
-            hgt = (100.0 / m) - (6 if m > 1 else 0)
+        if stack:
+            # the pages sit one above the other and read sideways, so the
+            # numerals turn with them
+            l, r = g[0]
+            # only the numeral turns; turning the cell would take its border
+            # round with it and draw the fold the wrong way
+            spun = "<span style='display:inline-block;transform:rotate(90deg)'>%d</span>"
             inner.append(
-                "<div style='position:absolute;left:8%%;right:8%%;top:%.1f%%;"
-                "height:%.1f%%;border:0.4pt solid #9a9a9a;display:flex'>"
-                "<div style='flex:1;display:flex;align-items:center;"
-                "justify-content:center;border-right:0.4pt dashed #2b2b2b'>%d</div>"
-                "<div style='flex:1;display:flex;align-items:center;"
-                "justify-content:center'>%d</div></div>" % (top, hgt, l, r))
+                "<div style='position:absolute;left:0;right:0;top:13%;"
+                "height:74%;border:0.4pt solid #9a9a9a;display:flex;"
+                "flex-direction:column'>"
+                + (cell % (";border-bottom:0.4pt dashed #2b2b2b", spun % l))
+                + (cell % ("", spun % r))
+                + "</div>")
+        else:
+            m = len(g)
+            for k, (l, r) in enumerate(g):
+                top = (k * 100.0 / m) + (3 if m > 1 else 0)
+                hgt = (100.0 / m) - (6 if m > 1 else 0)
+                inner.append(
+                    "<div style='position:absolute;left:8%%;right:8%%;top:%.1f%%;"
+                    "height:%.1f%%;border:0.4pt solid #9a9a9a;display:flex'>"
+                    % (top, hgt)
+                    + (cell % (";border-right:0.4pt dashed #2b2b2b", l))
+                    + (cell % ("", r)) + "</div>")
+        guide = ("<div style='position:absolute;left:0;right:0;top:13%;"
+                 "border-top:0.4pt dashed #9a9a9a'></div>"
+                 "<div style='position:absolute;left:0;right:0;bottom:13%;"
+                 "border-bottom:0.4pt dashed #9a9a9a'></div>" if stack else
+                 "<div style='position:absolute;left:8%;top:0;bottom:0;"
+                 "border-left:0.4pt dashed #9a9a9a'></div>"
+                 "<div style='position:absolute;right:8%;top:0;bottom:0;"
+                 "border-right:0.4pt dashed #9a9a9a'></div>")
         out.append(
             "<div style='width:%.1fmm'>"
             "<div style='position:relative;width:100%%;height:%.1fmm;"
             "border:0.4pt solid #d6d6d6;background:#fafafa;font-size:%spt;"
-            "color:#555'>%s"
-            "<div style='position:absolute;left:8%%;top:0;bottom:0;"
-            "border-left:0.4pt dashed #9a9a9a'></div>"
-            "<div style='position:absolute;right:8%%;top:0;bottom:0;"
-            "border-right:0.4pt dashed #9a9a9a'></div></div>"
+            "color:#555'>%s%s</div>"
             "<div class='sub' style='text-align:center;margin-top:.6mm'>%s</div>"
-            "</div>" % (bw, bh, fs, "".join(inner), lab))
+            "</div>" % (bw, bh, fs, "".join(inner), guide, lab))
     return ("<div style='display:flex;gap:%smm;flex-wrap:wrap'>%s</div>"
-            % (4 if land else 6, "".join(out)))
+            % (gap, "".join(out)))
 
 
 def p_print_guide(s, size, n=8, stem="year-book"):
     """The last page(s): how to print, cut, fold and nest."""
-    land = size == "regular"
+    turned = size == "regular"       # its pages print stacked and sideways
     f = "%s-%s-A4.pdf" % (stem, size)
     folded, a4 = sheets(size, n)
     papers = a4 // 2
     say = lambda k, one, many: (one if k == 1 else many % k)
     steps = [
         ("Print", "Open <b>%s</b> &mdash; the imposed file, not this one. A4, "
-                  "%s, <b>100%% / Actual size</b> (never Fit to page), "
-                  "double-sided, flipping on the <b>%s edge</b>. %s." %
-         (f, "landscape" if land else "portrait",
-          "short" if land else "long",
+                  "<b>portrait</b> for both sizes, <b>100%% / Actual size</b> "
+                  "(never Fit to page), double-sided, flipping on the "
+                  "<b>%s edge</b>. %s.%s" %
+         (f, "short" if turned else "long",
           say(papers, "One sheet of paper comes out",
-              "%d sheets of paper come out"))),
+              "%d sheets of paper come out"),
+          " The two pages print one above the other, lying on their sides."
+          if turned else "")),
         ("Check", "Hold a sheet up to the light. The back of page&nbsp;1 must be "
                   "page&nbsp;2, the same way up. If it is upside down or the wrong "
                   "page, your printer flipped on the other edge &mdash; change that "
                   "setting and print again."),
         ("Cut", "Trim along the dashed cut lines. %s" %
-         ("Two of them, one down each side. Nothing to trim top or bottom "
-          "&mdash; the insert is exactly A4 height."
-          if land else
+         ("Two of them, one across the top and one across the bottom. Nothing "
+          "to trim at the sides &mdash; the insert is exactly A4 width."
+          if turned else
           "Two down the sides and four across, which also separates the two "
           "folded sheets on each piece of paper.")),
         ("Fold", "Fold each sheet along the dashed centre line. Sheet one "
@@ -271,7 +306,7 @@ def p_print_guide(s, size, n=8, stem="year-book"):
         steps.append(
             ("Nest", "Lay each sheet inside the one before it%s. Thumb "
                      "through: the numbers should run 1 to %d." %
-             ("" if land else " (the top half of each A4 comes first)", n)))
+             ("" if turned else " (the top half of each A4 comes first)", n)))
     steps.append(
         ("Bind", "Two staples through the fold, or punch three holes on the "
                  "fold for the notebook's elastic."))
@@ -285,23 +320,25 @@ def p_print_guide(s, size, n=8, stem="year-book"):
              "<col style='width:%smm'><col></colgroup>%s</table>"
              % (13 if s["w"] > 100 else 11, rows))
     diagram = ("<h3>What goes where</h3>"
-               "<p class='sub'>Each A4 side before cutting. The dashed line down "
-               "the middle is the fold; the dashed lines at the sides are the "
+               "<p class='sub'>Each A4 side before cutting. The dashed line "
+               "through the middle is the fold; the other dashed lines are the "
                "cuts.</p>" + _a4_diagram(s, size, n))
 
     g = a4_geometry(size)
     mm = lambda v: ("%g" % round(v, 1))
     meas = [("Insert page", "%s &times; %s mm" % (mm(g["pw"]), mm(g["ph"]))),
-            ("Folded sheet", "%s &times; %s mm" % (mm(g["pw"] * 2), mm(g["ph"]))),
-            ("Cut in from each side", "%s mm" % mm(g["x0"]))]
-    if size == "regular":
-        meas.append(("Cut top or bottom", "nothing &mdash; it is A4 height"))
+            ("Folded sheet", "%s &times; %s mm" % (mm(g["pw"] * 2), mm(g["ph"])))]
+    if turned:
+        meas.append(("Cut in from top and bottom", "%s mm" % mm(g["x0"])))
+        meas.append(("Cut at the sides", "nothing &mdash; it is A4 width"))
     else:
+        meas.append(("Cut in from each side", "%s mm" % mm(g["x0"])))
         meas.append(("Cut across, from the top",
                      "%s, %s, %s and %s mm" % (mm(g["ytop"]), mm(g["ytop"] + g["ph"]),
                                                mm(g["ybot"]), mm(g["ybot"] + g["ph"]))))
     meas.append(("Pages", "%d, on %d folded sheet%s" % (n, folded, "" if folded == 1 else "s")))
-    meas.append(("Fold", "down the centre of each sheet"))
+    meas.append(("Fold", "%s the centre of each sheet"
+                 % ("across" if turned else "down")))
     mtable = ("<h3>Measurements</h3><table class='t'>"
               "<colgroup><col style='width:%smm'><col></colgroup>%s</table>"
               % (34 if s["w"] > 100 else 26,

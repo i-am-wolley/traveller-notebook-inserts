@@ -580,28 +580,32 @@ export function pTimeTable(d, s, p) {
 // ---------------------------------------------------------------- the guide
 
 export function pGuide(d, s, p, size, n, part) {
-  const land = size === 'regular';
+  const turned = size === 'regular';    // its pages print stacked and sideways
   const folded = n / 4;
-  const papers = land ? folded : Math.ceil(folded / 2);
+  const papers = turned ? folded : Math.ceil(folded / 2);
   const g = A4[size];
 
   if (part === 1) {
     let y = heading(d, s, p.x, p.y, 'Printing and folding', 2) + 1.4;
     const steps = [
-      ['Print', `A4, ${land ? 'landscape' : 'portrait'}, 100% / Actual size `
-        + `(never Fit to page), double-sided, flipping on the `
-        + `${land ? 'short' : 'long'} edge. ${papers} sheet`
+      ['Print', 'A4, portrait for both sizes, 100% / Actual size '
+        + '(never Fit to page), double-sided, flipping on the '
+        + `${turned ? 'short' : 'long'} edge. ${papers} sheet`
         + `${papers === 1 ? '' : 's'} of paper come`
-        + `${papers === 1 ? 's' : ''} out.`],
+        + `${papers === 1 ? 's' : ''} out.`
+        + (turned ? ' The two pages print one above the other, lying on '
+          + 'their sides.' : '')],
       ['Check', 'Hold a sheet up to the light. The back of page 1 must be '
         + 'page 2, the same way up. If not, your printer flipped on the '
         + 'other edge — change that setting and print again.'],
-      ['Cut', land
-        ? 'Trim the two dashed lines, one down each side. Nothing to trim '
-          + 'top or bottom — the insert is exactly A4 height.'
+      ['Cut', turned
+        ? 'Trim the two dashed lines, one across the top and one across the '
+          + 'bottom. Nothing to trim at the sides — the insert is exactly '
+          + 'A4 width.'
         : 'Trim two down the sides and four across, which also separates '
           + 'the two folded sheets on each piece of paper.'],
-      ['Fold', `Fold each sheet down the dashed centre line. Sheet one folds `
+      ['Fold', `Fold each sheet ${turned ? 'across' : 'down'} the dashed `
+        + `centre line. Sheet one folds `
         + `with pages 1 and ${n} outside`
         + (folded > 1 ? `, sheet two with 3 and ${n - 2}, and so on inwards.`
           : '.')],
@@ -649,16 +653,19 @@ function measurements(d, s, x, y, w, size, n, g) {
   const rows = [
     ['Insert page', `${mm(g.pw)} × ${mm(g.ph)} mm`],
     ['Folded sheet', `${mm(g.pw * 2)} × ${mm(g.ph)} mm`],
-    ['Cut in from each side', `${mm(g.x0)} mm`],
   ];
   if (size === 'regular') {
-    rows.push(['Cut top or bottom', 'nothing — it is A4 height']);
+    rows.push(['Cut in from top and bottom', `${mm(g.x0)} mm`]);
+    rows.push(['Cut at the sides', 'nothing — it is A4 width']);
   } else {
+    rows.push(['Cut in from each side', `${mm(g.x0)} mm`]);
     rows.push(['Cut across, from the top',
       `${mm(g.ytop)}, ${mm(g.ytop + g.ph)}, ${mm(g.ybot)} and `
       + `${mm(g.ybot + g.ph)} mm`]);
   }
   rows.push(['Pages', `${n}, on ${n / 4} folded sheet${n === 4 ? '' : 's'}`]);
+  rows.push(['Fold', `${size === 'regular' ? 'across' : 'down'} the centre `
+    + 'of each sheet']);
 
   let yy = heading(d, s, x, y, 'Measurements', 3) + 1.2;
   const lw = s.w > 100 ? 34 : 26;
@@ -685,11 +692,11 @@ export function imposition(n) {
 
 function a4Diagram(d, s, x, y, w, size, n) {
   const sides = imposition(n);
-  const land = size === 'regular';
+  const stack = size === 'regular';   // its pages stack and lie on their sides
   const folded = n / 4;
   const groups = [];
   const labels = [];
-  if (land) {
+  if (stack) {
     sides.forEach((sd, j) => {
       groups.push([sd]);
       labels.push(`Sheet ${Math.floor(j / 2) + 1} `
@@ -707,33 +714,53 @@ function a4Diagram(d, s, x, y, w, size, n) {
     }
   }
 
-  const perRow = 2;
-  const bw = (w - 4) / perRow;
-  const bh = land ? bw * 210 / 297 : bw * 297 / 210;
+  // a stacked thumbnail is half again as tall as a side-by-side one, so the
+  // row count is what has to be kept down: fit them in two rows where that
+  // still leaves a legible box
+  const gap = stack ? 3 : 4;
+  const perRow = stack
+    ? Math.min(6, Math.max(4, Math.ceil(sides.length / 2))) : 2;
+  const bw = (w - gap * (perRow - 1)) / perRow;
+  const bh = bw * 297 / 210;
   const fs = s.w > 100 ? 3.6 : 2.9;
+  const guide = { color: '#9a9a9a', w: 0.09, dash: 0.5 };
   let yy = y;
   groups.forEach((g, i) => {
-    const cx = x + (i % perRow) * (bw + 4);
+    const cx = x + (i % perRow) * (bw + gap);
     const cy = y + Math.floor(i / perRow) * (bh + 4.5 + s.small * PT);
     d.rect(cx, cy, bw, bh, { fill: '#fafafa', color: '#d6d6d6', w: 0.106 });
-    d.line(cx + bw * 0.08, cy, cx + bw * 0.08, cy + bh,
-      { color: '#9a9a9a', w: 0.09, dash: 0.5 });
-    d.line(cx + bw * 0.92, cy, cx + bw * 0.92, cy + bh,
-      { color: '#9a9a9a', w: 0.09, dash: 0.5 });
-    const m = g.length;
-    g.forEach(([l, r], k) => {
-      const ph = bh / m - (m > 1 ? 3 : 0);
-      const py = cy + (k * bh) / m + (m > 1 ? 1.5 : 0);
-      const px = cx + bw * 0.08;
-      const pw = bw * 0.84;
-      d.rect(px, py, pw, ph, { color: '#9a9a9a', w: 0.106 });
-      d.line(px + pw / 2, py, px + pw / 2, py + ph,
+    if (stack) {
+      const py = cy + bh * 0.13;
+      const ph = bh * 0.74;
+      d.line(cx, py, cx + bw, py, guide);
+      d.line(cx, py + ph, cx + bw, py + ph, guide);
+      d.rect(cx, py, bw, ph, { color: '#9a9a9a', w: 0.106 });
+      d.line(cx, py + ph / 2, cx + bw, py + ph / 2,
         { color: INK, w: 0.09, dash: 0.5 });
-      d.text(px + pw * 0.25, py + ph / 2 + fs * PT * 0.36, String(l),
-        { size: fs, color: '#555', align: 'c' });
-      d.text(px + pw * 0.75, py + ph / 2 + fs * PT * 0.36, String(r),
-        { size: fs, color: '#555', align: 'c' });
-    });
+      // the numerals turn with the pages
+      g[0].forEach((v, k) => {
+        d.quarter(cx + bw / 2 - fs * PT * 0.36, py + ph * (k ? 0.75 : 0.25));
+        d.text(0, 0, String(v), { size: fs, color: '#555', align: 'c' });
+        d.pop();
+      });
+    } else {
+      d.line(cx + bw * 0.08, cy, cx + bw * 0.08, cy + bh, guide);
+      d.line(cx + bw * 0.92, cy, cx + bw * 0.92, cy + bh, guide);
+      const m = g.length;
+      g.forEach(([l, r], k) => {
+        const ph = bh / m - (m > 1 ? 3 : 0);
+        const py = cy + (k * bh) / m + (m > 1 ? 1.5 : 0);
+        const px = cx + bw * 0.08;
+        const pw = bw * 0.84;
+        d.rect(px, py, pw, ph, { color: '#9a9a9a', w: 0.106 });
+        d.line(px + pw / 2, py, px + pw / 2, py + ph,
+          { color: INK, w: 0.09, dash: 0.5 });
+        d.text(px + pw * 0.25, py + ph / 2 + fs * PT * 0.36, String(l),
+          { size: fs, color: '#555', align: 'c' });
+        d.text(px + pw * 0.75, py + ph / 2 + fs * PT * 0.36, String(r),
+          { size: fs, color: '#555', align: 'c' });
+      });
+    }
     d.text(cx + bw / 2, cy + bh + s.small * PT + 0.8, labels[i],
       { size: s.small, color: '#666', align: 'c' });
     yy = Math.max(yy, cy + bh + s.small * PT + 1.4);

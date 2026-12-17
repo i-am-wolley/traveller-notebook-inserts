@@ -81,11 +81,24 @@ Always run them in that order — `build_imposed` imports the other two, and
 Saddle-stitched, any multiple of 4. `imposition(n)` gives folded sheet *k* the
 *k*th pair in from each end; 8 pages still comes out as `8|1, 2|7, 6|3, 4|5`.
 
-- Regular: A4 **landscape**, 2-up, one A4 per folded sheet, duplex **short
-  edge**.
-- Passport: A4 **portrait**, 4-up (two folded sheets stacked per A4), duplex
-  **long edge**. With an odd number of folded sheets the last A4 carries only
+**Both sizes print A4 portrait.** The flip edge still differs, and cannot be
+made not to: a 2-up saddle stitch needs the duplex flip hinged parallel to its
+fold, and regular's fold runs the other way to passport's.
+
+- Regular: 2-up, one A4 per folded sheet, duplex **short edge**. The slots are
+  still measured in a 297 × 210 frame (`turned` in `a4_geometry`); each page is
+  then laid on its side by its own quarter turn, so the pair prints stacked and
+  the fold runs across the sheet. 220 mm of page only fits across A4 the long
+  way, which is why it can only go this way round.
+- Passport: 4-up (two folded sheets stacked per A4), duplex **long edge**, fold
+  down the middle. With an odd number of folded sheets the last A4 carries only
   its top half.
+
+**Turn each page, not the whole sheet.** Chrome shrinks the entire document to
+fit when any box overhangs the page sideways, and clips what overhangs below —
+so a single 297 mm-wide wrapper rotated into place silently rescaled every
+imposed page. Each slot is therefore laid out at the top left corner and
+transformed into position, and nothing ever sticks out before the turn.
 
 `a4_geometry()` in `build_inserts.py` is the single source of truth — both the
 imposed file and the measurements printed on the guide page read from it. Keep
@@ -98,11 +111,13 @@ setting.
 **Do not try to make both sizes use one flip edge.** It was tried: regular
 backs were laid down a half turn round so a long-edge flip would turn them
 back, which made the setting the same for both jobs on paper. On the owner's
-printer it came out upside down — a landscape sheet there flips like a book
-page, not top to bottom — so the half turn was never undone. Regular's back
-sides are printed the same way up as its fronts and the flip edge differs
-between the sizes, which is the cost of the thing actually working. Two
-settings and a correct booklet beats one setting and a wrong one.
+printer it came out upside down — the sheet there flips like a book page, not
+top to bottom — so the half turn was never undone. Regular's back sides are
+printed the same way up as its fronts, and the flip edge differs between the
+sizes because the folds do. Two settings and a correct booklet beats one
+setting and a wrong one. Making both files *portrait* was the part of that
+idea worth keeping, and it changes nothing physical: the same ink lands on the
+same paper either way.
 
 **Puzzles are not part of the Year Book.** They were, briefly; the owner
 split them out. `build_inserts.py` has no sudoku, the booklet builder's

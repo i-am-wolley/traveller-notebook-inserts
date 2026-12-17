@@ -17,9 +17,9 @@ A year of life-tracking pages, sized for Regular (110 × 210 mm) and Passport
 cut and fold marks. The plain files are reading copies at true insert size.
 
 ```
-regular/   year-book-regular-A4.pdf     6 sides, A4 landscape   ← print this
+regular/   year-book-regular-A4.pdf     6 sides, A4 portrait    ← print this
            year-book-regular.pdf       12 pages, 110 × 210 mm
-           sudoku-regular-A4.pdf       10 sides, A4 landscape   ← print this
+           sudoku-regular-A4.pdf       10 sides, A4 portrait    ← print this
            sudoku-regular.pdf          20 pages, 110 × 210 mm
 passport/  year-book-passport-A4.pdf    4 sides, A4 portrait    ← print this
            year-book-passport.pdf      16 pages, 89 × 124 mm
@@ -145,14 +145,21 @@ Print the **`-A4` file** at **100% / actual size** — never "fit to page". The
 imposition and page ordering are already baked in, so don't use your print
 dialog's booklet mode on top of it.
 
-**Regular.** A4 **landscape**, double-sided, flipping on the **short edge**. One
-sheet per folded signature. Each is 297 × 210 mm carrying two 110 × 210 pages side by side; cut
-38.5 mm in from each side, nothing off the top or bottom, fold down the centre.
+Both sizes print **A4 portrait**, so the page setup never changes. The flip
+edge still does, because the folds run different ways and a 2-up saddle stitch
+needs the flip hinged parallel to its fold.
 
-**Passport.** A4 **portrait**, double-sided, flipping on the **long edge**. Each
-sheet carries four 89 × 124 pages — two folded sheets stacked. Cut 16 mm in
-from each side and across at 20, 144, 153 and 277 mm from the top — which also
-separates the two folded sheets — then fold each down the centre.
+**Regular.** Double-sided, flipping on the **short edge**. One sheet per folded
+signature, carrying two 110 × 210 pages one above the other, each lying on its
+side — 220 mm of page only fits across A4 the long way, so the pair is turned a
+quarter and the fold runs across the sheet. Cut 38.5 mm in from the top and
+bottom, nothing off the sides (the insert is exactly A4 width), fold across the
+centre.
+
+**Passport.** Double-sided, flipping on the **long edge**. Each sheet carries
+four 89 × 124 pages — two folded sheets stacked. Cut 16 mm in from each side
+and across at 20, 144, 153 and 277 mm from the top — which also separates the
+two folded sheets — then fold each down the centre.
 
 Then nest the sheets in order and check the page numbers run 1 to 16.
 

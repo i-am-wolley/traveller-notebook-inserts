@@ -180,13 +180,6 @@ class PdfPage {
     this._reset();
   }
 
-  // a half turn round inside a w x h box at the origin, so the back of a
-  // landscape sheet lands the right way up after a long-edge duplex flip.
-  half(w, h) {
-    this.ops.push(`q -1 0 0 -1 ${f(w)} ${f(h)} cm`);
-    this._reset();
-  }
-
   pop() { this.ops.push('Q'); this._reset(); }
 
   stream() { return this.ops.join('\n'); }
@@ -383,12 +376,6 @@ export class CanvasSurface {
     const c = this.ctx;
     c.save();
     c.translate(ox * this.k, oy * this.k);
-  }
-
-  half(w, h) {
-    const c = this.ctx;
-    c.save();
-    c.transform(-1, 0, 0, -1, w * this.k, h * this.k);
   }
 
   pop() { this.ctx.restore(); }

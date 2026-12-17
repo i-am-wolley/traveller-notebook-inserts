@@ -589,16 +589,13 @@ export function pGuide(d, s, p, size, n, part) {
     let y = heading(d, s, p.x, p.y, 'Printing and folding', 2) + 1.4;
     const steps = [
       ['Print', `A4, ${land ? 'landscape' : 'portrait'}, 100% / Actual size `
-        + '(never Fit to page), double-sided, flipping on the long edge — '
-        + `the same setting for both sizes. ${papers} sheet`
+        + `(never Fit to page), double-sided, flipping on the `
+        + `${land ? 'short' : 'long'} edge. ${papers} sheet`
         + `${papers === 1 ? '' : 's'} of paper come`
-        + `${papers === 1 ? 's' : ''} out.`
-        + (land ? ' The back of each sheet prints a half turn round on '
-          + 'purpose.' : '')],
-      ['Check', 'Fold one sheet down the centre line and thumb through: '
-        + 'page 2 must sit behind page 1, the same way up. If not, your '
-        + 'printer flipped on the other edge — change that setting and '
-        + 'print again.'],
+        + `${papers === 1 ? 's' : ''} out.`],
+      ['Check', 'Hold a sheet up to the light. The back of page 1 must be '
+        + 'page 2, the same way up. If not, your printer flipped on the '
+        + 'other edge — change that setting and print again.'],
       ['Cut', land
         ? 'Trim the two dashed lines, one down each side. Nothing to trim '
           + 'top or bottom — the insert is exactly A4 height.'
@@ -724,8 +721,6 @@ function a4Diagram(d, s, x, y, w, size, n) {
     d.line(cx + bw * 0.92, cy, cx + bw * 0.92, cy + bh,
       { color: '#9a9a9a', w: 0.09, dash: 0.5 });
     const m = g.length;
-    // the back of a landscape sheet is printed a half turn round
-    const turned = land && i % 2 === 1;
     g.forEach(([l, r], k) => {
       const ph = bh / m - (m > 1 ? 3 : 0);
       const py = cy + (k * bh) / m + (m > 1 ? 1.5 : 0);
@@ -734,12 +729,10 @@ function a4Diagram(d, s, x, y, w, size, n) {
       d.rect(px, py, pw, ph, { color: '#9a9a9a', w: 0.106 });
       d.line(px + pw / 2, py, px + pw / 2, py + ph,
         { color: INK, w: 0.09, dash: 0.5 });
-      if (turned) d.half(2 * px + pw, 2 * py + ph);
       d.text(px + pw * 0.25, py + ph / 2 + fs * PT * 0.36, String(l),
         { size: fs, color: '#555', align: 'c' });
       d.text(px + pw * 0.75, py + ph / 2 + fs * PT * 0.36, String(r),
         { size: fs, color: '#555', align: 'c' });
-      if (turned) d.pop();
     });
     d.text(cx + bw / 2, cy + bh + s.small * PT + 0.8, labels[i],
       { size: s.small, color: '#666', align: 'c' });

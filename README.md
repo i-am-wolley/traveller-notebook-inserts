@@ -145,10 +145,7 @@ Print the **`-A4` file** at **100% / actual size** — never "fit to page". The
 imposition and page ordering are already baked in, so don't use your print
 dialog's booklet mode on top of it.
 
-**Regular.** A4 **landscape**, double-sided, flipping on the **long edge** —
-the same duplex setting as passport, so you never have to change it. A
-long-edge flip turns a landscape sheet top to bottom, so each back side is
-laid out a half turn round on purpose and comes out the right way up. One
+**Regular.** A4 **landscape**, double-sided, flipping on the **short edge**. One
 sheet per folded signature. Each is 297 × 210 mm carrying two 110 × 210 pages side by side; cut
 38.5 mm in from each side, nothing off the top or bottom, fold down the centre.
 

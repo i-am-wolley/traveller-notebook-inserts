@@ -223,18 +223,15 @@ def _a4_diagram(s, size, n):
     cell = ("<div style='flex:1;display:flex;align-items:center;"
             "justify-content:center%s'>%s</div>")
     out = []
-    for j, (g, lab) in enumerate(zip(groups, labels)):
+    for g, lab in zip(groups, labels):
         inner = []
         if stack:
             # the pages sit one above the other and read sideways, so the
-            # numerals turn with them. A back side goes a half turn round, so
-            # its pair swaps bands and the numerals turn the other way.
-            back = j % 2 == 1
-            l, r = (g[0][::-1] if back else g[0])
+            # numerals turn with them
+            l, r = g[0]
             # only the numeral turns; turning the cell would take its border
             # round with it and draw the fold the wrong way
-            spun = ("<span style='display:inline-block;transform:rotate(%ddeg)"
-                    "'>%%d</span>" % (-90 if back else 90))
+            spun = "<span style='display:inline-block;transform:rotate(90deg)'>%d</span>"
             inner.append(
                 "<div style='position:absolute;left:0;right:0;top:13%;"
                 "height:74%;border:0.4pt solid #9a9a9a;display:flex;"
@@ -281,18 +278,18 @@ def p_print_guide(s, size, n=8, stem="year-book"):
     say = lambda k, one, many: (one if k == 1 else many % k)
     steps = [
         ("Print", "Open <b>%s</b> &mdash; the imposed file, not this one. A4, "
-                  "<b>portrait</b>, flipping on the <b>long edge</b> &mdash; "
-                  "the same setting for both sizes. <b>100%% / Actual size</b> "
-                  "(never Fit to page), double-sided. %s.%s" %
-         (f, say(papers, "One sheet of paper comes out",
-                 "%d sheets of paper come out"),
-          " The two pages print one above the other, lying on their sides, "
-          "and the back of each sheet prints a half turn round on purpose."
+                  "<b>portrait</b> for both sizes, <b>100%% / Actual size</b> "
+                  "(never Fit to page), double-sided, flipping on the "
+                  "<b>%s edge</b>. %s.%s" %
+         (f, "short" if turned else "long",
+          say(papers, "One sheet of paper comes out",
+              "%d sheets of paper come out"),
+          " The two pages print one above the other, lying on their sides."
           if turned else "")),
-        ("Check", "Fold one sheet along the centre line and thumb through: "
-                  "page&nbsp;2 must sit behind page&nbsp;1, the same way up. If "
-                  "not, your printer flipped on the other edge &mdash; change "
-                  "that setting and print again."),
+        ("Check", "Hold a sheet up to the light. The back of page&nbsp;1 must be "
+                  "page&nbsp;2, the same way up. If it is upside down or the wrong "
+                  "page, your printer flipped on the other edge &mdash; change that "
+                  "setting and print again."),
         ("Cut", "Trim along the dashed cut lines. %s" %
          ("Two of them, one across the top and one across the bottom. Nothing "
           "to trim at the sides &mdash; the insert is exactly A4 width."

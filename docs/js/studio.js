@@ -124,7 +124,7 @@ function facts() {
     ['Pages', `${n}`],
     ['Folded sheets', `${folded}`],
     ['A4 to print', `${paper}, both sides`],
-    ['Duplex flip', 'long edge'],
+    ['Duplex flip', state.size === 'regular' ? 'short edge' : 'long edge'],
     ['Spare pages', spare ? `${spare}` : 'none'],
   ];
 }

@@ -40,16 +40,10 @@ def plan(size, n):
     folded = n // 4
 
     if size == "regular":
-        # one A4 per folded sheet; in the frame the two pages sit side by side.
-        # A back side swaps its pair, so once the frame is turned the page that
-        # prints behind lands in the same band as the page it backs.
+        # one A4 per folded sheet; in the frame the two pages sit side by side
         y = g["y0"]
-        out = []
-        for i, (l, r) in enumerate(sides):
-            if i % 2:
-                l, r = r, l
-            out.append([(l, xl, y), (r, xr, y)])
-        return g["aw"], g["ah"], g["orient"], out
+        return g["aw"], g["ah"], g["orient"], [
+            [(l, xl, y), (r, xr, y)] for l, r in sides]
 
     # two folded sheets stacked on one A4 portrait. The front carries both
     # sheets' outsides and the back both insides, so a long-edge flip keeps
@@ -100,7 +94,8 @@ def marks(size, side_no, folded):
         out.append(label(6, x0 + pw * 2 + 3, "CUT"))
         out.append(label(6, 6, "SHEET %d &middot; %s"
                          % (side_no // 2 + 1,
-                            "FRONT" if side_no % 2 == 0 else "BACK")))
+                            "FRONT" if side_no % 2 == 0
+                            else "BACK, A HALF TURN ROUND ON PURPOSE")))
         out.append(label(6, aw - 11, "A4 PORTRAIT &middot; DUPLEX ON THE "
                          "LONG EDGE &middot; PRINT AT 100%"))
         return "".join(out)
@@ -156,17 +151,24 @@ body { background: #fff; }
     out = []
     for i, side in enumerate(sides):
         slots = []
+        back = quarter and i % 2
         for pno, x, y in side:
             body, turned = bodies[pno - 1]
             inner = body + foot(None if pno == 1 else pno)
             if turned:
                 inner = "<div class='turn'>%s</div>" % inner
-            # every page turns the same way, front and back: its own (u, v)
-            # lands at (sw - y - v, x + u), top left at the top right of its
-            # band. Back sides differ only in which band each page is in.
-            box = (("transform:translate(%.2fmm,%.2fmm) rotate(90deg)"
-                    % (sw - y, x)) if quarter else
-                   ("left:%.2fmm;top:%.2fmm" % (x, y)))
+            if back:
+                # the whole side goes a half turn round, so the page lands in
+                # the other band and turns the other way: (u, v) ends up at
+                # (y + v, sh - x - u). The flip turns it back.
+                box = ("transform:translate(%.2fmm,%.2fmm) rotate(-90deg)"
+                       % (y, sh - x))
+            elif quarter:
+                # the page's own (u, v) has to land at (sw - y - v, x + u)
+                box = ("transform:translate(%.2fmm,%.2fmm) rotate(90deg)"
+                       % (sw - y, x))
+            else:
+                box = "left:%.2fmm;top:%.2fmm" % (x, y)
             slots.append(
                 "<div class='slot' style='%s'>"
                 "<div class='sheet %s'><div class='pad'>%s</div></div></div>"

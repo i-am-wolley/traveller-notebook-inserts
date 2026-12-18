@@ -151,11 +151,11 @@ One page setup, one driver setting, both jobs.
 **Regular.** One sheet per folded signature, carrying two 110 × 210 pages one
 above the other, each lying on its side — 220 mm of page only fits across A4
 the long way, so the pair is turned a quarter and the fold runs across the
-sheet. Every page lies the same way up on every side, and a back side differs
-from its front only in which half each page of the pair is in — so **a page and
-the page behind it sit in the same half of the sheet**: page 2 is directly
-behind page 1, front and back, which is the easy thing to check by eye. Cut
-38.5 mm in from the top and bottom, nothing off the sides (the
+sheet. That puts the fold across the flip's hinge rather than along it, so the
+back of each sheet is laid down a half turn round on purpose and the flip turns
+it back. The upshot is the easy one to check: **a page and the page behind it
+sit in the same half of the sheet**, so page 2 is directly behind page 1, front
+and back. Cut 38.5 mm in from the top and bottom, nothing off the sides (the
 insert is exactly A4 width), fold across the centre.
 
 **Passport.** Each sheet carries four 89 × 124 pages — two folded sheets

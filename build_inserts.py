@@ -227,13 +227,14 @@ def _a4_diagram(s, size, n):
         inner = []
         if stack:
             # the pages sit one above the other and read sideways, so the
-            # numerals turn with them - the same way on every side. A back
-            # side differs only in which band each page of the pair is in.
-            l, r = (g[0][::-1] if j % 2 else g[0])
+            # numerals turn with them. A back side goes a half turn round, so
+            # its pair swaps bands and the numerals turn the other way.
+            back = j % 2 == 1
+            l, r = (g[0][::-1] if back else g[0])
             # only the numeral turns; turning the cell would take its border
             # round with it and draw the fold the wrong way
-            spun = ("<span style='display:inline-block;"
-                    "transform:rotate(90deg)'>%d</span>")
+            spun = ("<span style='display:inline-block;transform:rotate(%ddeg)"
+                    "'>%%d</span>" % (-90 if back else 90))
             inner.append(
                 "<div style='position:absolute;left:0;right:0;top:13%;"
                 "height:74%;border:0.4pt solid #9a9a9a;display:flex;"
@@ -285,9 +286,8 @@ def p_print_guide(s, size, n=8, stem="year-book"):
                   "(never Fit to page), double-sided. %s.%s" %
          (f, say(papers, "One sheet of paper comes out",
                  "%d sheets of paper come out"),
-          " The two pages print one above the other, lying on their sides. "
-          "Page&nbsp;2 prints in the same half of the sheet as page&nbsp;1, so "
-          "the flip lands it straight behind."
+          " The two pages print one above the other, lying on their sides, "
+          "and the back of each sheet prints a half turn round on purpose."
           if turned else "")),
         ("Check", "Fold one sheet along the centre line and thumb through: "
                   "page&nbsp;2 must sit behind page&nbsp;1, the same way up. If "

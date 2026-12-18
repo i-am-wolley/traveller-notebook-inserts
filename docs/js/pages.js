@@ -594,8 +594,8 @@ export function pGuide(d, s, p, size, n, part) {
         + `${papers === 1 ? '' : 's'} of paper come`
         + `${papers === 1 ? 's' : ''} out.`
         + (turned ? ' The two pages print one above the other, lying on '
-          + 'their sides. Page 2 prints in the same half of the sheet as '
-          + 'page 1, so the flip lands it straight behind.' : '')],
+          + 'their sides, and the back of each sheet prints a half turn '
+          + 'round on purpose.' : '')],
       ['Check', 'Fold one sheet along the centre line and thumb through: '
         + 'page 2 must sit behind page 1, the same way up. If not, your '
         + 'printer flipped on the other edge — change that setting and '
@@ -739,12 +739,15 @@ function a4Diagram(d, s, x, y, w, size, n) {
       d.rect(cx, py, bw, ph, { color: '#9a9a9a', w: 0.106 });
       d.line(cx, py + ph / 2, cx + bw, py + ph / 2,
         { color: INK, w: 0.09, dash: 0.5 });
-      // the numerals turn with the pages - the same way on every side. A
-      // back side differs only in which band each page of the pair is in.
-      const pair = i % 2 ? [...g[0]].reverse() : g[0];
+      // the numerals turn with the pages. A back side goes a half turn
+      // round, so its pair swaps bands and the numerals turn the other way.
+      const back = i % 2 === 1;
+      const pair = back ? [...g[0]].reverse() : g[0];
       pair.forEach((v, k) => {
-        d.quarter(cx + bw / 2 - fs * PT * 0.36,
-          py + ph * (k ? 0.75 : 0.25));
+        const yc = py + ph * (k ? 0.75 : 0.25);
+        const off = fs * PT * 0.36;
+        if (back) d.turn(cx + bw / 2 + off, yc, 0);
+        else d.quarter(cx + bw / 2 - off, yc);
         d.text(0, 0, String(v), { size: fs, color: '#555', align: 'c' });
         d.pop();
       });

@@ -327,11 +327,7 @@ export function a4Plan(sizeKey, n) {
   const xr = g.x0 + g.pw;
 
   if (sizeKey === 'regular') {
-    // a back side swaps its pair, so once the frame is turned the page that
-    // prints behind lands in the same band as the page it backs
-    return sides.map(([l, r], i) => (i % 2
-      ? [[r, xl, g.y0], [l, xr, g.y0]]
-      : [[l, xl, g.y0], [r, xr, g.y0]]));
+    return sides.map(([l, r]) => [[l, xl, g.y0], [r, xr, g.y0]]);
   }
   const out = [];
   for (let p = 0; p < folded; p += 2) {
@@ -375,8 +371,9 @@ function marks(d, sizeKey, sideNo, folded) {
     d.line(0, x0 + pw, ah, x0 + pw, fold);
     lab(6, x0 - 3, 'CUT');
     lab(6, x0 + pw * 2 + 5, 'CUT');
-    lab(6, 8, `SHEET ${Math.floor(sideNo / 2) + 1} · `
-      + `${sideNo % 2 === 0 ? 'FRONT' : 'BACK'}`);
+    const face = sideNo % 2 === 0
+      ? 'FRONT' : 'BACK, A HALF TURN ROUND ON PURPOSE';
+    lab(6, 8, `SHEET ${Math.floor(sideNo / 2) + 1} · ${face}`);
     lab(6, aw - 9,
       'A4 PORTRAIT · DUPLEX ON THE LONG EDGE · PRINT AT 100%');
     return;
@@ -411,11 +408,17 @@ export function imposedPdf(sizeKey, pages) {
   const [sw, sh] = g.turned ? [g.ah, g.aw] : [g.aw, g.ah];
   sides.forEach((slots, i) => {
     const sheet = pdf.page(sw, sh);
+    const back = g.turned && i % 2 === 1;
     for (const [pno, x, y] of slots) {
-      if (g.turned) {
-        // every page turns the same way, front and back: its own (u, v)
-        // lands at (sw - y - v, x + u). Back sides differ only in which band
-        // each page is in.
+      if (back) {
+        // the whole side goes a half turn round, so the page lands in the
+        // other band and turns the other way: (u, v) ends up at
+        // (y + v, sh - x - u). The long-edge flip turns it back.
+        sheet.turn(y, sh - x - g.pw, g.pw);
+        paintPage(sheet, sizeKey, pages[pno - 1], pno);
+        sheet.pop();
+      } else if (g.turned) {
+        // the page's own (u, v) has to land at (sw - y - v, x + u)
         sheet.quarter(sw - y, x);
         paintPage(sheet, sizeKey, pages[pno - 1], pno);
         sheet.pop();

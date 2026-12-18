@@ -90,17 +90,16 @@ setting.
 - Regular: 2-up, one A4 per folded sheet. The slots are still measured in a
   297 × 210 frame (`turned` in `a4_geometry`); each page is then laid on its
   side by its own quarter turn, so the pair prints stacked and the fold runs
-  across the sheet. 220 mm of page only fits across A4 the long way, which is
-  why it can only go this way round.
+  across the sheet. 220 mm of page only fits across A4 the long way, so that
+  fold can only ever run across the hinge rather than along it — and the back
+  of each sheet is therefore laid down **a half turn round** (`rotate(-90deg)`
+  in the imposed HTML, `Surface.turn` in `docs/js`), which the flip turns back.
+  The marks and waste labels stay upright; only the pages turn.
 
-Two rules the owner has set on regular, both of them deliberate:
-
-1. **Every page turns the same way, front and back.** Top left at the top
-   right of its band, always. No back side is ever laid down a half turn.
-2. **A back side swaps its pair between the bands** (`plan` in
-   `build_imposed.py`, `a4Plan` in `docs/js/booklet.js`). So the same half of
-   the sheet, front and back, carries one leaf: page 2 sits in the same band
-   as page 1, which is what makes the imposition checkable by eye in the PDF.
+Because regular's fold crosses the hinge, a band keeps its band through the
+flip: **the same half of the sheet, front and back, is one leaf**. Page 2
+prints directly behind page 1 at the same place on the paper, which is what
+makes the imposition checkable by eye in the PDF.
 
 **Turn each page, not the whole sheet.** Chrome shrinks the entire document to
 fit when any box overhangs the page sideways, and clips what overhangs below —
@@ -114,18 +113,27 @@ it that way; the numbers drifting apart is the obvious failure mode.
 
 Duplex flip edge varies by driver, so the guide page tells the owner to verify
 physically — fold a sheet and check page 2 sits behind page 1 the same way up —
-rather than trusting a setting.
+rather than trusting a setting. The check is phrased against the folded sheet
+because on regular the flat back is deliberately upside down.
 
-**The open question, to be settled on paper.** The two rules above together
-assume a long-edge flip, and a long-edge flip mirrors the sheet left to right.
-Regular's pages lie on their sides, so their heads point along that mirror —
-the same situation as printing a landscape document with long-edge binding,
-where the backs come out upside down. The band pairing is right; whether the
-backs read the right way up on the owner's printer is what the test sheet
-decides. If they do not, the fix is one of two things and the owner picks:
-turn the back sides a half round (rule 1 goes), or stop swapping the bands and
-flip on the short edge (rule 2 goes). Do not pick for them — both have been
-built and both have been rejected once.
+**Settled on paper, 2026-12-18. Do not revisit.** Regular's back sides are
+laid down a half turn round and that is confirmed by a test print, not by
+argument. Both alternatives were built first and both came back wrong from the
+printer, so the history is worth keeping straight:
+
+- Back sides the same way up, duplex short edge — the pages pair correctly but
+  the owner rejected changing the setting between sizes.
+- Back sides the same way up, pair swapped between the bands, duplex long edge
+  — right bands, backs printed inverted. This is the one the test print killed.
+- **Back sides a half turn round, duplex long edge — correct in the hand.**
+
+The rule behind it: a half turn belongs exactly when the fold crosses the
+flip's hinge. Regular's fold runs across the sheet and a long-edge flip hinges
+down it, so it crosses — turn. Passport's fold runs down the sheet, along the
+hinge — no turn. An even earlier attempt put a half turn on regular while it
+was still 2-up on A4 *landscape*, fold running along the hinge, and that
+printed upside down too. Work the fold out relative to the hinge before
+touching any of this.
 
 **Puzzles are not part of the Year Book.** They were, briefly; the owner
 split them out. `build_inserts.py` has no sudoku, the booklet builder's

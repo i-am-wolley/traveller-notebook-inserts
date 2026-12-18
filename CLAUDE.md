@@ -81,18 +81,25 @@ Always run them in that order — `build_imposed` imports the other two, and
 Saddle-stitched, any multiple of 4. `imposition(n)` gives folded sheet *k* the
 *k*th pair in from each end; 8 pages still comes out as `8|1, 2|7, 6|3, 4|5`.
 
-**Both sizes print A4 portrait.** The flip edge still differs, and cannot be
-made not to: a 2-up saddle stitch needs the duplex flip hinged parallel to its
-fold, and regular's fold runs the other way to passport's.
+**Both sizes print A4 portrait, duplex long edge.** One page setup, one driver
+setting.
 
-- Regular: 2-up, one A4 per folded sheet, duplex **short edge**. The slots are
-  still measured in a 297 × 210 frame (`turned` in `a4_geometry`); each page is
-  then laid on its side by its own quarter turn, so the pair prints stacked and
-  the fold runs across the sheet. 220 mm of page only fits across A4 the long
-  way, which is why it can only go this way round.
-- Passport: 4-up (two folded sheets stacked per A4), duplex **long edge**, fold
-  down the middle. With an odd number of folded sheets the last A4 carries only
-  its top half.
+- Passport: 4-up (two folded sheets stacked per A4), fold down the middle. The
+  long-edge flip hinges down the sheet, parallel to that fold, so nothing turns.
+  With an odd number of folded sheets the last A4 carries only its top half.
+- Regular: 2-up, one A4 per folded sheet. The slots are still measured in a
+  297 × 210 frame (`turned` in `a4_geometry`); each page is then laid on its
+  side by its own quarter turn, so the pair prints stacked and the fold runs
+  across the sheet. 220 mm of page only fits across A4 the long way, so that
+  fold can only ever run across the hinge rather than along it — and the back
+  of each sheet is therefore laid down **a half turn round** (`rotate(-90deg)`
+  in the imposed HTML, `Surface.turn` in `docs/js`), which the flip turns back.
+  The marks and waste labels stay upright; only the pages turn.
+
+Because regular's fold crosses the hinge, a band keeps its band through the
+flip: **the same half of the sheet, front and back, is one leaf**. Page 2
+prints directly behind page 1 at the same place on the paper, which is what
+makes the imposition checkable by eye in the PDF.
 
 **Turn each page, not the whole sheet.** Chrome shrinks the entire document to
 fit when any box overhangs the page sideways, and clips what overhangs below —
@@ -105,19 +112,19 @@ imposed file and the measurements printed on the guide page read from it. Keep
 it that way; the numbers drifting apart is the obvious failure mode.
 
 Duplex flip edge varies by driver, so the guide page tells the owner to verify
-physically (back of page 1 must be page 2, same way up) rather than trusting a
-setting.
+physically — fold a sheet and check page 2 sits behind page 1 the same way up —
+rather than trusting a setting. The check is phrased against the folded sheet
+because on regular the flat back is deliberately upside down.
 
-**Do not try to make both sizes use one flip edge.** It was tried: regular
-backs were laid down a half turn round so a long-edge flip would turn them
-back, which made the setting the same for both jobs on paper. On the owner's
-printer it came out upside down — the sheet there flips like a book page, not
-top to bottom — so the half turn was never undone. Regular's back sides are
-printed the same way up as its fronts, and the flip edge differs between the
-sizes because the folds do. Two settings and a correct booklet beats one
-setting and a wrong one. Making both files *portrait* was the part of that
-idea worth keeping, and it changes nothing physical: the same ink lands on the
-same paper either way.
+**The half turn is only ever right when the fold crosses the hinge.** An
+earlier attempt put a half turn on regular's back sides while it was still
+2-up on A4 *landscape*, fold running down the sheet — along the hinge, where
+no turn is needed. It printed upside down. What makes the current one correct
+is not the turn, it is that regular's fold now runs across the hinge. Before
+touching this, work out which way the fold runs relative to the flip, and only
+then decide whether a turn belongs. The owner's printer is the authority:
+passport, portrait, long edge, fold along the hinge, no turn — that one is
+known good, and everything else is reasoned from it.
 
 **Puzzles are not part of the Year Book.** They were, briefly; the owner
 split them out. `build_inserts.py` has no sudoku, the booklet builder's

@@ -81,18 +81,26 @@ Always run them in that order — `build_imposed` imports the other two, and
 Saddle-stitched, any multiple of 4. `imposition(n)` gives folded sheet *k* the
 *k*th pair in from each end; 8 pages still comes out as `8|1, 2|7, 6|3, 4|5`.
 
-**Both sizes print A4 portrait.** The flip edge still differs, and cannot be
-made not to: a 2-up saddle stitch needs the duplex flip hinged parallel to its
-fold, and regular's fold runs the other way to passport's.
+**Both sizes print A4 portrait, duplex long edge.** One page setup, one driver
+setting.
 
-- Regular: 2-up, one A4 per folded sheet, duplex **short edge**. The slots are
-  still measured in a 297 × 210 frame (`turned` in `a4_geometry`); each page is
-  then laid on its side by its own quarter turn, so the pair prints stacked and
-  the fold runs across the sheet. 220 mm of page only fits across A4 the long
-  way, which is why it can only go this way round.
-- Passport: 4-up (two folded sheets stacked per A4), duplex **long edge**, fold
-  down the middle. With an odd number of folded sheets the last A4 carries only
-  its top half.
+- Passport: 4-up (two folded sheets stacked per A4), fold down the middle. The
+  long-edge flip hinges down the sheet, parallel to that fold, so nothing turns.
+  With an odd number of folded sheets the last A4 carries only its top half.
+- Regular: 2-up, one A4 per folded sheet. The slots are still measured in a
+  297 × 210 frame (`turned` in `a4_geometry`); each page is then laid on its
+  side by its own quarter turn, so the pair prints stacked and the fold runs
+  across the sheet. 220 mm of page only fits across A4 the long way, which is
+  why it can only go this way round.
+
+Two rules the owner has set on regular, both of them deliberate:
+
+1. **Every page turns the same way, front and back.** Top left at the top
+   right of its band, always. No back side is ever laid down a half turn.
+2. **A back side swaps its pair between the bands** (`plan` in
+   `build_imposed.py`, `a4Plan` in `docs/js/booklet.js`). So the same half of
+   the sheet, front and back, carries one leaf: page 2 sits in the same band
+   as page 1, which is what makes the imposition checkable by eye in the PDF.
 
 **Turn each page, not the whole sheet.** Chrome shrinks the entire document to
 fit when any box overhangs the page sideways, and clips what overhangs below —
@@ -105,27 +113,19 @@ imposed file and the measurements printed on the guide page read from it. Keep
 it that way; the numbers drifting apart is the obvious failure mode.
 
 Duplex flip edge varies by driver, so the guide page tells the owner to verify
-physically (back of page 1 must be page 2, same way up) rather than trusting a
-setting.
+physically — fold a sheet and check page 2 sits behind page 1 the same way up —
+rather than trusting a setting.
 
-**Every page starts at the same corner. Never turn a back side.** This is the
-owner's call and it is settled; it has been tried both ways twice. On regular
-each page lies on its side with its top left at the top right of its band,
-front and back alike, so a sheet reads the same way up whichever face is
-showing and the headings on consecutive pages point the same way.
-
-That decides the flip edge, and the two cannot be separated:
-
-- Backs the same way up needs the duplex flip hinged **parallel** to the fold.
-- Regular's fold runs across the sheet (220 mm of page only fits across A4 the
-  long way), so parallel means hinged on the **short edge**.
-- Passport's fold runs down the sheet, so parallel means the **long edge**.
-
-So the sizes take different settings and that is the price of the rule above.
-Unifying them means turning regular's back sides a half turn so the long-edge
-flip turns them back; that works on paper, was built, and was rejected on
-sight — an inverted back side is worse than changing one driver setting. Do
-not propose it a third time.
+**The open question, to be settled on paper.** The two rules above together
+assume a long-edge flip, and a long-edge flip mirrors the sheet left to right.
+Regular's pages lie on their sides, so their heads point along that mirror —
+the same situation as printing a landscape document with long-edge binding,
+where the backs come out upside down. The band pairing is right; whether the
+backs read the right way up on the owner's printer is what the test sheet
+decides. If they do not, the fix is one of two things and the owner picks:
+turn the back sides a half round (rule 1 goes), or stop swapping the bands and
+flip on the short edge (rule 2 goes). Do not pick for them — both have been
+built and both have been rejected once.
 
 **Puzzles are not part of the Year Book.** They were, briefly; the owner
 split them out. `build_inserts.py` has no sudoku, the booklet builder's

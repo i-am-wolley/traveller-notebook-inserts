@@ -1,19 +1,19 @@
 # -*- coding: utf-8 -*-
 """Impose the Year Book onto A4 sheets, with cut and fold marks.
 
-Both sizes print A4 portrait, so the page setup never changes between jobs.
+Both sizes print A4 portrait, duplex on the LONG edge: one page setup, one
+driver setting, for both jobs.
 
+Passport: four pages laid out portrait already (two folded sheets stacked),
+fold down the middle. A long-edge flip hinges down the sheet, parallel to that
+fold, so the back needs no turn.
 Regular: two pages side by side in a 297 x 210 frame which is then turned a
 quarter onto the portrait page, so the pair prints stacked and sideways and the
-fold runs across the sheet. That is the same ink on the same paper as the old
-landscape file - only the page box turns - so it still wants duplex on the
-short edge.
-Passport: four pages laid out portrait already (two folded sheets stacked),
-fold down the middle, duplex long edge.
-
-The flip edge differs because the folds do: a 2-up saddle stitch needs the flip
-hinged parallel to its fold, and 220 mm of pages only fits across the paper the
-long way, so regular's fold can only ever run the other way to passport's.
+fold runs across the sheet. 220 mm of page only fits across A4 the long way, so
+that fold can only ever run the other way to passport's - across the hinge
+rather than along it - and the back of each sheet is therefore laid down a half
+turn round, which the flip turns back. Same band, front and back, is the same
+leaf: page 2 prints directly behind page 1.
 
     python build_imposed.py && python make_pdfs.py
 """
@@ -40,10 +40,16 @@ def plan(size, n):
     folded = n // 4
 
     if size == "regular":
-        # one A4 per folded sheet; in the frame the two pages sit side by side
+        # one A4 per folded sheet; in the frame the two pages sit side by side.
+        # A back side swaps its pair, so once the frame is turned the page that
+        # prints behind lands in the same band as the page it backs.
         y = g["y0"]
-        return g["aw"], g["ah"], g["orient"], [
-            [(l, xl, y), (r, xr, y)] for l, r in sides]
+        out = []
+        for i, (l, r) in enumerate(sides):
+            if i % 2:
+                l, r = r, l
+            out.append([(l, xl, y), (r, xr, y)])
+        return g["aw"], g["ah"], g["orient"], out
 
     # two folded sheets stacked on one A4 portrait. The front carries both
     # sheets' outsides and the back both insides, so a long-edge flip keeps
@@ -96,7 +102,7 @@ def marks(size, side_no, folded):
                          % (side_no // 2 + 1,
                             "FRONT" if side_no % 2 == 0 else "BACK")))
         out.append(label(6, aw - 11, "A4 PORTRAIT &middot; DUPLEX ON THE "
-                         "SHORT EDGE &middot; PRINT AT 100%"))
+                         "LONG EDGE &middot; PRINT AT 100%"))
         return "".join(out)
 
     out = [vline(x0, 0, ah, "dashed"), vline(x0 + pw * 2, 0, ah, "dashed")]
@@ -155,7 +161,9 @@ body { background: #fff; }
             inner = body + foot(None if pno == 1 else pno)
             if turned:
                 inner = "<div class='turn'>%s</div>" % inner
-            # turned, the page's own (u, v) has to land at (sw - y - v, x + u)
+            # every page turns the same way, front and back: its own (u, v)
+            # lands at (sw - y - v, x + u), top left at the top right of its
+            # band. Back sides differ only in which band each page is in.
             box = (("transform:translate(%.2fmm,%.2fmm) rotate(90deg)"
                     % (sw - y, x)) if quarter else
                    ("left:%.2fmm;top:%.2fmm" % (x, y)))

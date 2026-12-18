@@ -588,16 +588,18 @@ export function pGuide(d, s, p, size, n, part) {
   if (part === 1) {
     let y = heading(d, s, p.x, p.y, 'Printing and folding', 2) + 1.4;
     const steps = [
-      ['Print', 'A4, portrait for both sizes, 100% / Actual size '
-        + '(never Fit to page), double-sided, flipping on the '
-        + `${turned ? 'short' : 'long'} edge. ${papers} sheet`
+      ['Print', 'A4, portrait, flipping on the long edge — the same setting '
+        + `for both sizes. 100% / Actual size (never Fit to page), `
+        + `double-sided. ${papers} sheet`
         + `${papers === 1 ? '' : 's'} of paper come`
         + `${papers === 1 ? 's' : ''} out.`
         + (turned ? ' The two pages print one above the other, lying on '
-          + 'their sides.' : '')],
-      ['Check', 'Hold a sheet up to the light. The back of page 1 must be '
-        + 'page 2, the same way up. If not, your printer flipped on the '
-        + 'other edge — change that setting and print again.'],
+          + 'their sides. Page 2 prints in the same half of the sheet as '
+          + 'page 1, so the flip lands it straight behind.' : '')],
+      ['Check', 'Fold one sheet along the centre line and thumb through: '
+        + 'page 2 must sit behind page 1, the same way up. If not, your '
+        + 'printer flipped on the other edge — change that setting and '
+        + 'print again.'],
       ['Cut', turned
         ? 'Trim the two dashed lines, one across the top and one across the '
           + 'bottom. Nothing to trim at the sides — the insert is exactly '
@@ -737,9 +739,12 @@ function a4Diagram(d, s, x, y, w, size, n) {
       d.rect(cx, py, bw, ph, { color: '#9a9a9a', w: 0.106 });
       d.line(cx, py + ph / 2, cx + bw, py + ph / 2,
         { color: INK, w: 0.09, dash: 0.5 });
-      // the numerals turn with the pages
-      g[0].forEach((v, k) => {
-        d.quarter(cx + bw / 2 - fs * PT * 0.36, py + ph * (k ? 0.75 : 0.25));
+      // the numerals turn with the pages - the same way on every side. A
+      // back side differs only in which band each page of the pair is in.
+      const pair = i % 2 ? [...g[0]].reverse() : g[0];
+      pair.forEach((v, k) => {
+        d.quarter(cx + bw / 2 - fs * PT * 0.36,
+          py + ph * (k ? 0.75 : 0.25));
         d.text(0, 0, String(v), { size: fs, color: '#555', align: 'c' });
         d.pop();
       });

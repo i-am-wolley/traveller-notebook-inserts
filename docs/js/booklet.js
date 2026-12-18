@@ -327,7 +327,11 @@ export function a4Plan(sizeKey, n) {
   const xr = g.x0 + g.pw;
 
   if (sizeKey === 'regular') {
-    return sides.map(([l, r]) => [[l, xl, g.y0], [r, xr, g.y0]]);
+    // a back side swaps its pair, so once the frame is turned the page that
+    // prints behind lands in the same band as the page it backs
+    return sides.map(([l, r], i) => (i % 2
+      ? [[r, xl, g.y0], [l, xr, g.y0]]
+      : [[l, xl, g.y0], [r, xr, g.y0]]));
   }
   const out = [];
   for (let p = 0; p < folded; p += 2) {
@@ -374,7 +378,7 @@ function marks(d, sizeKey, sideNo, folded) {
     lab(6, 8, `SHEET ${Math.floor(sideNo / 2) + 1} · `
       + `${sideNo % 2 === 0 ? 'FRONT' : 'BACK'}`);
     lab(6, aw - 9,
-      'A4 PORTRAIT · DUPLEX ON THE SHORT EDGE · PRINT AT 100%');
+      'A4 PORTRAIT · DUPLEX ON THE LONG EDGE · PRINT AT 100%');
     return;
   }
 
@@ -409,7 +413,9 @@ export function imposedPdf(sizeKey, pages) {
     const sheet = pdf.page(sw, sh);
     for (const [pno, x, y] of slots) {
       if (g.turned) {
-        // the page's own (u, v) has to land at (sw - y - v, x + u)
+        // every page turns the same way, front and back: its own (u, v)
+        // lands at (sw - y - v, x + u). Back sides differ only in which band
+        // each page is in.
         sheet.quarter(sw - y, x);
         paintPage(sheet, sizeKey, pages[pno - 1], pno);
         sheet.pop();
